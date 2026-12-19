@@ -7,7 +7,13 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 if (!$Sdk) { $Sdk = Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
 if (!$KeyDirectory) { $KeyDirectory = Join-Path $root 'work\signing' }
-if (!$Output) { $Output = Join-Path $root 'outputs\LayerDecode-1.0.0.apk' }
+if (!$Output) {
+    $metadata = Join-Path $root 'app\build\outputs\apk\release\output-metadata.json'
+    if (!(Test-Path -LiteralPath $metadata)) { throw 'Build :app:assembleRelease first.' }
+    $version = (Get-Content -Raw -LiteralPath $metadata | ConvertFrom-Json).elements[0].versionName
+    if ($version -notmatch '^[0-9]+(\.[0-9]+){2}([-+][a-zA-Z0-9.-]+)?$') { throw 'Invalid release version.' }
+    $Output = Join-Path $root "outputs\LayerDecode-$version.apk"
+}
 $tools = Get-ChildItem -Directory -LiteralPath (Join-Path $Sdk 'build-tools') |
     Where-Object { $_.Name -match '^\d+\.\d+\.\d+$' } |
     Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1

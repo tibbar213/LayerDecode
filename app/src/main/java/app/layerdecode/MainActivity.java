@@ -1,9 +1,14 @@
 package app.layerdecode;
 
+import android.app.ActivityOptions;
+import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.Typeface;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
@@ -28,6 +33,9 @@ import app.layerdecode.core.Decoder;
 
 /** Launcher fallback for apps without a system selection menu. Never reads the clipboard on launch. */
 public final class MainActivity extends Screen {
+    private static final int PICK_APP = 40;
+    private static final int OPEN_APP = 41;
+    private static final String REPOSITORY = "https://github.com/tibbar213/LayerDecode";
     private EditText input;
     private TextView modeName;
     private Decoder.Mode mode = Decoder.Mode.AUTO;
@@ -55,10 +63,16 @@ public final class MainActivity extends Screen {
         ImageButton help = iconButton(R.drawable.ic_help, "使用说明", v -> showHelp());
         header.addView(help, dp(46), dp(46));
         page.addView(header, MATCH, WRAP);
-        space(page, 14);
-        TextView lead = label("选中文字，在系统菜单中点「解码」即可。", 15, R.color.secondary, false);
+        space(page, 3);
+        LinearLayout lead = row();
+        lead.addView(label("选中文字，在菜单里点「解码」。", 15, R.color.secondary, false), grow());
+        Button missing = button("找不到？", 0, false, v -> showSelectionHelp());
+        missing.setBackground(touch(0, 12, false));
+        missing.setMinHeight(dp(48));
+        pad(missing, 5, 6);
+        lead.addView(missing, WRAP, WRAP);
         page.addView(lead, MATCH, WRAP);
-        space(page, 22);
+        space(page, 7);
         page.addView(editor(), MATCH, WRAP);
         space(page, 14);
         Button go = button("开始解码", 0, true, v -> run(input.getText().toString(), mode));
@@ -230,10 +244,87 @@ public final class MainActivity extends Screen {
     private void showHelp() {
         dialog().setTitle("如何使用解码")
                 .setMessage("在其他应用长按选中文字，点「解码」。菜单放不下时，展开「更多」查找。\n\n"
-                        + "如果应用自带的菜单没有这项，可以把纯文本分享到「解码」，也可以在这里粘贴。\n\n"
+                        + "如果菜单没有这项，可以把选中的文字分享到「解码」，也可以在这里粘贴。\n\n"
                         + "默认逐层识别，最多 12 步。点开解码过程可复制中间结果。若识别有误，点「指定格式」选择第一层。\n\n"
                         + "解码全程离线，不改写选区，不保存历史。只有点粘贴时才读取剪贴板。")
+                .setNeutralButton("找不到菜单？", (d, i) -> showSelectionHelp())
                 .setPositiveButton("知道了", null).show();
+    }
+
+    private void showSelectionHelp() {
+        String hint = "先展开选文菜单的「更多」。如果没有「解码」，可以用选区的「分享」→「解码」，或复制后回来粘贴。";
+        AlertDialog.Builder builder = dialog().setTitle("找不到「解码」？")
+                .setNegativeButton("关闭", null);
+        if (Build.VERSION.SDK_INT < 30) {
+            builder.setMessage(hint).show();
+            return;
+        }
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout body = column();
+        body.setPadding(dp(22), dp(13), dp(22), dp(4));
+        scroll.addView(body, MATCH, WRAP);
+        body.addView(label(hint, 15, R.color.secondary, false), MATCH, WRAP);
+        space(body, 18);
+        body.addView(label("让其他应用识别「解码」", 17, R.color.ink, true), MATCH, WRAP);
+        space(body, 8);
+        body.addView(label("从这里打开应用，再长按选中文字试试。对方会知道是「解码」打开了它。不会发送输入框或剪贴板里的文字。",
+                15, R.color.secondary, false), MATCH, WRAP);
+        space(body, 16);
+        AlertDialog popup = builder.setView(scroll).create();
+        body.addView(button("选择应用", 0, true, v -> {
+            popup.dismiss();
+            pickApp();
+        }), MATCH, WRAP);
+        space(body, 10);
+        body.addView(button("在 GitHub 打开本项目", 0, false, v -> {
+            popup.dismiss();
+            openForSelection(new Intent(Intent.ACTION_VIEW, Uri.parse(REPOSITORY))
+                    .setPackage("com.github.android"));
+        }), MATCH, WRAP);
+        space(body, 13);
+        body.addView(label("部分应用会自定义菜单，仍可能不显示。手机重启后可能需要再操作一次。",
+                13, R.color.secondary, false), MATCH, WRAP);
+        popup.show();
+    }
+
+    private void pickApp() {
+        // Android builds the list. We only receive the user's choice.
+        Intent launcher = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        try {
+            startActivityForResult(new Intent(Intent.ACTION_PICK_ACTIVITY)
+                    .putExtra(Intent.EXTRA_INTENT, launcher), PICK_APP);
+        } catch (ActivityNotFoundException | SecurityException unavailable) {
+            notifyUser("系统不支持选择应用，请试试选中文字后分享给「解码」。");
+        }
+    }
+
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != PICK_APP || result != RESULT_OK || data == null) return;
+        ComponentName component = data.getComponent();
+        if (component == null || getPackageName().equals(component.getPackageName())) {
+            notifyUser("请选择需要长按选中文字的其他应用。");
+            return;
+        }
+        // Never forward a returned intent's data, flags, extras or URI grants.
+        openForSelection(Intent.makeMainActivity(component));
+    }
+
+    private void openForSelection(Intent target) {
+        try {
+            // Package visibility is directional. The selected app needs to see us
+            // when querying PROCESS_TEXT, not the other way around.
+            if (Build.VERSION.SDK_INT >= 34) {
+                startActivity(target, ActivityOptions.makeBasic().setShareIdentityEnabled(true).toBundle());
+            } else {
+                // Android 11–13 exposes the caller to an activity started for a result.
+                // No result data from the target is used.
+                startActivityForResult(target, OPEN_APP);
+            }
+        } catch (ActivityNotFoundException | SecurityException unavailable) {
+            notifyUser(target.getData() == null ? "无法打开所选应用，请用选区里的「分享」。"
+                    : "无法打开 GitHub 项目，请用「选择应用」手动打开 GitHub。");
+        }
     }
 
     @Override public Object onRetainNonConfigurationInstance() {

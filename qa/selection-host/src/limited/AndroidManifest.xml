@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <queries tools:node="removeAll" />
+    <application android:label="选文测试（受限）" tools:replace="android:label" />
+</manifest>

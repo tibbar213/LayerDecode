@@ -12,4 +12,11 @@ android {
         versionCode = 1
         versionName = '1'
     }
+    // Model a source app that does not query third-party PROCESS_TEXT actions.
+    buildTypes {
+        limited {
+            initWith debug
+            applicationIdSuffix '.limited'
+        }
+    }
 }

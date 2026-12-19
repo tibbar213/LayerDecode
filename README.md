@@ -2,7 +2,7 @@
 
 在 Android 上选中文字，点 **解码**，就能查看并复制多层解码结果。全程离线，无需申请任何权限。支持 Android 6.0 及以上。
 
-**[下载 APK](https://github.com/tibbar213/LayerDecode/releases/download/v1.0.0/LayerDecode-1.0.0.apk)** · [18 秒操作录屏](https://github.com/tibbar213/LayerDecode/releases/download/v1.0.0/LayerDecode-demo.mp4) · [SHA-256 校验文件](https://github.com/tibbar213/LayerDecode/releases/download/v1.0.0/LayerDecode-1.0.0.apk.sha256) · [全部版本](https://github.com/tibbar213/LayerDecode/releases)
+**[下载 APK · 1.1.0](https://github.com/tibbar213/LayerDecode/releases/download/v1.1.0/LayerDecode-1.1.0.apk)** · [18 秒操作录屏](https://github.com/tibbar213/LayerDecode/releases/download/v1.0.0/LayerDecode-demo.mp4) · [SHA-256 校验文件](https://github.com/tibbar213/LayerDecode/releases/download/v1.1.0/LayerDecode-1.1.0.apk.sha256) · [全部版本](https://github.com/tibbar213/LayerDecode/releases)
 
 <p align="center">
   <img src="docs/images/selection.png" width="30%" alt="在系统选文菜单中选择解码">
@@ -19,15 +19,23 @@ An offline Android text decoder. Select text, tap **解码** in the selection me
 3. 底部弹窗会自动显示结果。点「复制结果」，再点右上角关闭或按系统返回。应用不会把结果写回选区。
 4. 展开「解码过程」查看原文和各层结果。点某一行可阅读全文，点右侧的复制图标只会复制该层。即使只显示预览，「复制结果」仍会复制全文。
 
-可以选中这一行试试。
+长按选中下面一整行，也可以用 Chrome 打开[纯文本示例](https://raw.githubusercontent.com/tibbar213/LayerDecode/main/docs/sample.txt)。
 
-```text
 JUU4JTkzJTlEJUU3JTg5JTk5
-```
 
 第一层 Base64 得到 `%E8%93%9D%E7%89%99`，第二层 URL 解码得到「蓝牙」。
 
-如果来源应用不显示「解码」，可将选中的**纯文本**分享给「解码」，或从桌面打开应用后点「粘贴」和「开始解码」。有些浏览器、聊天软件和自绘文本控件会自行决定显示哪些菜单项。该应用使用 Android 的 [ACTION_PROCESS_TEXT](https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT)，需要来源应用支持[系统选文扩展](https://developer.android.com/training/package-visibility/use-cases#text-selection)。
+### GitHub App 或其他应用里没有「解码」？
+
+选中文字后点**选区菜单的「分享」→「解码」**。在 GitHub 里，页面右上角的分享通常会发出仓库网址。只有「复制」时，打开「解码」，点「粘贴」→「开始解码」。
+
+在 Android 11 及以上，还可以按以下步骤尝试让「解码」出现在选文菜单里。[查看 19 秒前后对比录屏](https://github.com/tibbar213/LayerDecode/releases/download/v1.1.0/LayerDecode-menu.mp4)
+
+1. 打开「解码」首页，点[「找不到？」](docs/images/selection-help.png)。
+2. 点「在 GitHub 打开本项目」。如果是其他应用，点「选择应用」，再从系统列表中选择。
+3. 回到示例，重新长按并展开「更多」。手机重启后可能需要再做一次。
+
+Android 的[选文菜单](https://developer.android.com/reference/android/content/Intent#ACTION_PROCESS_TEXT)由来源应用和系统生成。即使能看到翻译等操作，来源应用也[不一定能查到所有扩展](https://developer.android.com/training/package-visibility/use-cases#custom-text-selection-actions)。从「解码」打开应用时，Android 14 及以上用[共享启动身份](https://developer.android.com/reference/android/app/ActivityOptions#setShareIdentityEnabled(boolean))，Android 11–13 用[请求返回结果](https://developer.android.com/training/package-visibility/automatic)让对方识别调用者。这只对部分情况有效，无法强制修改第三方菜单。
 
 ## 识别范围
 
@@ -43,6 +51,8 @@ JUU4JTkzJTlEJUU3JTg5JTk5
 ## 隐私
 
 发布版没有声明任何 Android 权限，没有联网、无障碍服务、悬浮窗、后台监听或历史数据库。结果弹窗是由用户操作启动的普通 Activity。它以取消状态返回，避免系统替换可编辑选区。只在用户点粘贴时主动读取剪贴板，点复制才写入。复制按钮会在支持的系统上标记内容为敏感，减少剪贴板预览泄露。系统、输入法和其他应用仍按各自的剪贴板规则处理复制内容。
+
+「找不到？」里的兼容操作完全可选。系统选择器只把你选定的应用返回给「解码」。打开目标应用时，对方可获知「解码」的应用标识。GitHub 按钮还会传入本项目的公开网址。两个按钮都不会发送输入框、剪贴板或解码结果，也不保存应用列表。打开外部应用后，它可能自行联网。
 
 ## 构建
 
@@ -79,6 +89,8 @@ JUU4JTkzJTlEJUU3JTg5JTk5
 ```
 
 打开「选文测试」，分别长按只读行、可编辑行选取原文，通过系统菜单选择「解码」。两行预期分别得到「解码成功」和「你好」。复制并关闭弹窗，点「粘贴并核对」，检查结果及输入框原文。另有分享、普通文本、超长输入与多页全文的检查按钮。
+
+在 Android 11 及以上复测应用可见性时，用 `./gradlew -PwithSelectionHost :selectionHost:installLimited` 安装「选文测试（受限）」。这个版本去掉了选文扩展的查询声明。先在全新安装的受限版中长按只读行检查菜单，再通过「解码」→「找不到？」→「选择应用」打开受限版，在同一行重复测试。若系统原先按应用可见性过滤了「解码」，第二次就有机会在菜单里看到它。
 
 ## 许可证
 
