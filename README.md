@@ -95,3 +95,7 @@ Android 的[选文菜单](https://developer.android.com/reference/android/conten
 ## 许可证
 
 本项目的原创代码按 [MIT 许可证](LICENSE) 开放。Gradle Wrapper 与 HTML 实体表的来源及许可见 [第三方说明](THIRD_PARTY_NOTICES.md)。
+
+## 致谢
+
+感谢 [LINUX DO](https://linux.do/) 社区的佬友们分享实用的开源工具和开发经验。
