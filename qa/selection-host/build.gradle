@@ -1,0 +1,15 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'sample.selectionhost'
+    compileSdk = 37
+    defaultConfig {
+        applicationId 'sample.selectionhost'
+        minSdk = 23
+        targetSdk = 37
+        versionCode = 1
+        versionName = '1'
+    }
+}

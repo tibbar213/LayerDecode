@@ -1,0 +1,22 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = 'LayerDecode'
+include ':app'
+
+// The cross-app test fixture is opt-in. It is never part of the distributed application.
+if (providers.gradleProperty("withSelectionHost").isPresent()) {
+    include ':selectionHost'
+    project(':selectionHost').projectDir = file('qa/selection-host')
+}

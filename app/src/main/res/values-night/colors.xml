@@ -1,0 +1,15 @@
+<resources>
+    <color name="canvas">#0D1716</color>
+    <color name="surface">#182523</color>
+    <color name="ink">#E9F5F0</color>
+    <color name="secondary">#A6BEB6</color>
+    <color name="accent">#72E0BD</color>
+    <color name="on_accent">#073B2F</color>
+    <color name="accent_tint">#1E4238</color>
+    <color name="result">#1A352E</color>
+    <color name="line">#304741</color>
+    <color name="hint">#96ADA6</color>
+    <color name="warning">#FFD19F</color>
+    <color name="warning_tint">#44301B</color>
+    <bool name="light_bars">false</bool>
+</resources>
