@@ -1,29 +1,37 @@
 # 解码 · LayerDecode
 
-在 Android 上选中文字，点 **解码**，就能查看并复制多层解码结果。全程离线，无需申请任何权限。支持 Android 6.0 及以上。
+在 Android 上选中一段话，点 **解码**，就能提取其中的编码、逐层解开并复制结果。支持批量处理，安装即用。全程离线，零权限，支持 Android 6.0 及以上。
 
-**[下载 APK · 1.1.0](https://github.com/tibbar213/LayerDecode/releases/download/v1.1.0/LayerDecode-1.1.0.apk)** · [18 秒操作录屏](https://github.com/tibbar213/LayerDecode/releases/download/v1.0.0/LayerDecode-demo.mp4) · [SHA-256 校验文件](https://github.com/tibbar213/LayerDecode/releases/download/v1.1.0/LayerDecode-1.1.0.apk.sha256) · [全部版本](https://github.com/tibbar213/LayerDecode/releases)
+**[下载 APK · 1.2.0](https://github.com/tibbar213/LayerDecode/releases/download/v1.2.0/LayerDecode-1.2.0.apk)** · [批量解码录屏](https://github.com/tibbar213/LayerDecode/releases/download/v1.2.0/LayerDecode-1.2.0-demo.mp4) · [SHA-256 校验文件](https://github.com/tibbar213/LayerDecode/releases/download/v1.2.0/LayerDecode-1.2.0.apk.sha256) · [全部版本](https://github.com/tibbar213/LayerDecode/releases)
 
 <p align="center">
   <img src="docs/images/selection.png" width="30%" alt="在系统选文菜单中选择解码">
-  <img src="docs/images/steps.png" width="30%" alt="查看 Base64 和 URL 两层解码过程，复制蓝牙">
-  <img src="docs/images/home-dark.png" width="30%" alt="深色模式下手动输入和粘贴文本">
+  <img src="docs/images/batch.png" width="30%" alt="批量解码，按选文顺序展示结果">
+  <img src="docs/images/choices.png" width="30%" alt="在 QQ 和 A 两个结果中选择">
 </p>
 
-An offline Android text decoder. Select text, tap **解码** in the selection menu and copy the result from any layer. The app also accepts plain text from the share sheet. The interface is in Simplified Chinese.
+An offline, permission-free Android text decoder. Select or share text to **解码** to find encoded fragments, review alternative results and copy one layer or the entire batch. The interface is in Simplified Chinese.
 
 ## 用法
 
-1. 在其他应用中长按选中完整的编码文本。保留末尾的等号和中间的加号。
-2. 点「解码」。如果首排没有，先展开「⋮」或「更多」。
-3. 底部弹窗会自动显示结果。点「复制结果」，再点右上角关闭或按系统返回。应用不会把结果写回选区。
-4. 展开「解码过程」查看原文和各层结果。点某一行可阅读全文，点右侧的复制图标只会复制该层。即使只显示预览，「复制结果」仍会复制全文。
+1. 在其他应用中长按选中文字。可以连同说明、标点或多行内容一起选，注意保留编码末尾的等号和中间的加号。
+2. 点「解码」。如果首排没有，先展开「⋮」或「更多」。也可以直接用选区的「分享」→「解码」，或在[首页](docs/images/home-dark.png)粘贴文本。
+3. 点「复制并返回」回到原应用，不会改写选区。遇到多种结果，先点选需要的那一项。展开[解码过程](docs/images/steps.png)，可以查看原文和每一步，点右侧图标可单独复制该层。
+4. 多段编码会按出现顺序排列。点一行查看过程、切换候选，点右侧图标单独复制。点「复制全部并返回」会把每段选中的结果用换行连接，不加序号。即使界面只显示预览，复制的也是完整内容。
+
+### 试一试
 
 长按选中下面一整行，也可以用 Chrome 打开[纯文本示例](https://raw.githubusercontent.com/tibbar213/LayerDecode/main/docs/sample.txt)。
 
 JUU4JTkzJTlEJUU3JTg5JTk5
 
 第一层 Base64 得到 `%E8%93%9D%E7%89%99`，第二层 URL 解码得到「蓝牙」。
+
+再试试选中下面整句话。三个结果依次是「你好」「蓝牙」「QQ」。展开第 3 段也可以选「A」，复制全部时只有第 3 行会改变。
+
+问候：5L2g5aW9，设备：JUU4JTkzJTlEJUU3JTg5JTk5。缩写：UVE=
+
+短文本和纯数字有时还可以再解一层。比如 `UVE=` 默认保留 `QQ`，`NDg2OQ==` 默认保留 `4869`，需要时可分别切换到 `A` 和 `Hi`。同一组字节也可能有不同读法，例如 `41 42` 可在十六进制的 `AB` 和十进制的 `)*` 之间选择。
 
 ### GitHub App 或其他应用里没有「解码」？
 
@@ -44,9 +52,9 @@ Android 的[选文菜单](https://developer.android.com/reference/android/conten
 - URL 百分号、Unicode 和 Hex 转义、HTML 命名及数字实体、Quoted-Printable、邮件编码标题、文本 Data URI。
 - 自动检查常见字节封装中的 Gzip 和 Zlib，以严格 UTF-8 为主，兼顾 BOM、部分无 BOM 的 UTF-16 和可能为 GB18030 的中文。解压和字符集转换会在相应步骤注明。
 
-默认按普通 URL 规则保留加号。网页表单的加号代表空格时，在「指定格式」中选择「表单 URL」。自动判断存在歧义，尤其是短字符串和纯数字。手动选择只固定第一层，后续继续自动识别。解得过多时，请在「解码过程」复制正确的中间层。
+自动模式会尝试识别句子、链接参数和多行文本里的编码片段。每段最多给出 3 种不同结果。普通单词、短编号、折行和连续多段编码有时很难区分。可以点「查看选文」核对，或用「指定格式」按**完整选文**重新解码。手动指定只固定第一层，后续继续自动识别。再次打开格式列表，可点底部的「恢复自动识别」。URL 默认保留加号，网页表单的加号代表空格时可选「表单 URL」。
 
-每次最多输入 65,536 个 UTF-16 代码单元，最多展示 12 层文本结果，单次解压输出上限为 128 KiB。来源应用也可能截断特别长的选区。无法得到可读文本时会显示原文和提示。应用只处理文本编码，不执行脚本、打开网址、读取文件或尝试解密。
+每次最多输入 65,536 个 UTF-16 代码单元，每批最多展示 32 段，每段最多 12 层，单次解压输出上限为 128 KiB。触及批量上限时会提示分段选择，复制全部只包含已列出的结果。来源应用也可能截断特别长的选区。无法得到可读文本时会显示原文和提示。应用只处理文本编码，不执行脚本、打开解码得到的网址、读取文件或尝试解密。
 
 ## 隐私
 
@@ -80,7 +88,7 @@ Android 的[选文菜单](https://developer.android.com/reference/android/conten
 
 ## 验证
 
-核心测试位于 `app/src/test`，覆盖多层组合、中英文、表情、错误输入、解压边界、普通文字误判以及随机往返。HTML 实体表已随源码提供，只有重新生成时才需要运行 `python tools/entities.py`。
+核心测试位于 `app/src/test`，覆盖混排提取、批量顺序、候选切换、折行、多层组合、中英文、表情、错误输入、解压边界、普通文字误判和随机往返。HTML 实体表已随源码提供，只有重新生成时才需要运行 `python tools/entities.py`。
 
 可选的独立测试应用在 `qa/selection-host`，不包含在交付 APK 内。需要复测跨应用行为时，先在测试设备安装「解码」，再运行以下命令安装测试应用。
 
@@ -88,7 +96,7 @@ Android 的[选文菜单](https://developer.android.com/reference/android/conten
 .\gradlew.bat -PwithSelectionHost :selectionHost:installDebug
 ```
 
-打开「选文测试」，分别长按只读行、可编辑行选取原文，通过系统菜单选择「解码」。两行预期分别得到「解码成功」和「你好」。复制并关闭弹窗，点「粘贴并核对」，检查结果及输入框原文。另有分享、普通文本、超长输入与多页全文的检查按钮。
+打开「选文测试」，分别长按只读行、可编辑行选取原文，通过系统菜单选择「解码」。两行预期分别得到「解码成功」和「你好」。点「复制并返回」后点「粘贴并核对」，检查结果及输入框原文。在页面底部长按并全选批量示例，或点「分享批量示例」，把第 3 段改选为「A」，复制全部并返回，粘贴后应依次得到「你好」「蓝牙」「A」三行。另有普通文本、超长输入、批量上限与多页全文的检查按钮。
 
 在 Android 11 及以上复测应用可见性时，用 `./gradlew -PwithSelectionHost :selectionHost:installLimited` 安装「选文测试（受限）」。这个版本去掉了选文扩展的查询声明。先在全新安装的受限版中长按只读行检查菜单，再通过「解码」→「找不到？」→「选择应用」打开受限版，在同一行重复测试。若系统原先按应用可见性过滤了「解码」，第二次就有机会在菜单里看到它。
 

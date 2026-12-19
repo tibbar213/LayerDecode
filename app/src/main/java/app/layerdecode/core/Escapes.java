@@ -7,12 +7,14 @@ import java.util.regex.Pattern;
 
 /** Decode just one layer of escaped content. Never execute markup, open URLs or fetch data. */
 final class Escapes {
-    private static final Pattern ENTITY = Pattern.compile(
+    static final Pattern ENTITY = Pattern.compile(
             "&(#(?:[xX][a-fA-F0-9]{1,8}|[0-9]{1,10})|[a-zA-Z][a-zA-Z0-9]{1,31});");
     private static final Pattern CODE_POINT = Pattern.compile("(?i)U\\+([0-9a-f]{4,6})(?![0-9a-f])");
-    private static final Pattern MAIL_WORD = Pattern.compile(
+    static final Pattern MAIL_WORD = Pattern.compile(
             "=\\?([A-Za-z0-9_\\-]{1,30})\\?([bBqQ])\\?([^?\\r\\n]{1,8192})\\?=");
-    private static final Pattern NUMERIC_FIELD = Pattern.compile("[A-Za-z_][A-Za-z_0-9.\\-]*=\\d+");
+    private static final Pattern NUMERIC_FIELD = Pattern.compile(
+            "(?:^|[?&;\\s])[A-Za-z_][A-Za-z_0-9.\\-]*=\\d+(?=$|[&#;\\s])");
+    private static final Pattern QUERY_FIELD = Pattern.compile("&[A-Za-z_][A-Za-z_0-9.\\-]*=");
 
     private Escapes() {}
 
@@ -58,8 +60,9 @@ final class Escapes {
                 if (s.charAt(i) == '=' && Packed.pair(s, i + 1) >= 0) count++;
             }
             if (count == 0 || count == 1 && !s.startsWith("=") && !s.contains("=20")) return null;
-            if (s.contains("://") || s.indexOf('&') >= 0 && s.indexOf('?') >= 0
-                    || NUMERIC_FIELD.matcher(s).matches()) return null;
+            // A numeric assignment or a query string can contain a series of apparent =XX bytes.
+            if (s.contains("://") || s.indexOf('&') >= 0 && (s.indexOf('?') >= 0 || QUERY_FIELD.matcher(s).find())
+                    || NUMERIC_FIELD.matcher(s).find()) return null;
         }
         return runs("Quoted-Printable", joined, "=", !joined.equals(s));
     }

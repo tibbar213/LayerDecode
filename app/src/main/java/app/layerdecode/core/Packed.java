@@ -52,7 +52,9 @@ final class Packed {
                 if (auto && decimal != null) {
                     // Two-digit byte groups can mean either base. Prefer words over punctuation.
                     Decoder.Step hex = TextBytes.fromBytes("Hex", hex(input, true), false);
-                    if (hex != null && letterCount(hex.text) > letterCount(decimal.text)) return hex;
+                    if (hex != null && letterCount(hex.text) > letterCount(decimal.text)) {
+                        return hex.via(Decoder.Mode.HEX);
+                    }
                 }
                 return decimal;
             }

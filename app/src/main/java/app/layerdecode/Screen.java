@@ -157,11 +157,16 @@ abstract class Screen extends Activity {
         Decoder.Mode[] modes = Decoder.Mode.values();
         String[] titles = new String[modes.length];
         for (int i = 0; i < modes.length; i++) titles[i] = modes[i].title;
-        dialog().setTitle("选择第一层的解码方式")
+        AlertDialog.Builder formats = dialog().setTitle("选择第一层的解码方式")
                 .setSingleChoiceItems(titles, current.ordinal(), (d, i) -> {
                     d.dismiss();
                     change.select(modes[i]);
-                }).setNegativeButton("取消", null).show();
+                }).setNegativeButton("取消", null);
+        // The system list scrolls to the checked format. Keep automatic detection in reach.
+        if (current != Decoder.Mode.AUTO) {
+            formats.setNeutralButton("恢复自动识别", (d, i) -> change.select(Decoder.Mode.AUTO));
+        }
+        formats.show();
     }
 
     interface ModeChange { void select(Decoder.Mode mode); }

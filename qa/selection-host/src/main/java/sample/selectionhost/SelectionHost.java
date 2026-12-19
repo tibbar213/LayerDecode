@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 public final class SelectionHost extends Activity {
     static final String READ = "ZThhN2EzZTdhMDgxZTY4ODkwZTU4YTlm";
     static final String EDIT = "JUU0JUJEJUEwJUU1JUE1JUJE";
+    static final String BATCH = "问候：5L2g5aW9，设备：JUU4JTkzJTlEJUU3JTg5JTk5。\n缩写：UVE=";
     private EditText editable;
     private TextView report;
     private LinearLayout page;
@@ -65,6 +66,20 @@ public final class SelectionHost extends Activity {
         });
         button("分享普通文本", v -> send("这是一段普通文字。"));
         button("分享超长输入", v -> send(new String(new char[66000]).replace('\0', 'A')));
+        button("分享选文片段", v -> send("这是一段测试：JUU4JTkzJTlEJUU3JTg5JTk5。"));
+        button("分享多种结果", v -> send("UVE="));
+        button("分享批量示例", v -> send(BATCH));
+        button("分享多行编码", v -> send("SGVsbG8=\r\n5L2g5aW9"));
+        button("分享歧义字节", v -> send("41 42"));
+        button("分享大量片段", v -> {
+            StringBuilder lines = new StringBuilder();
+            for (int i = 0; i < 40; i++) lines.append("SGVsbG8=\n");
+            send(lines.toString());
+        });
+        text("批量选文 · 长按后全选", 14);
+        TextView batch = text(BATCH, 17);
+        batch.setId(View.generateViewId());
+        batch.setTextIsSelectable(true);
     }
 
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }

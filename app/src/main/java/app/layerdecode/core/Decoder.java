@@ -9,7 +9,7 @@ public final class Decoder {
     public static final int MAX_INPUT = 65_536;
     public static final int MAX_BYTES = 131_072;
     public static final int MAX_STEPS = 12;
-    private static final int MAX_TOTAL = 524_288;
+    static final int MAX_TOTAL = 524_288;
 
     public enum Mode {
         AUTO("自动识别"), BASE64("Base64 / URL-safe"), HEX("Hex 十六进制"),
@@ -27,13 +27,21 @@ public final class Decoder {
         public final String name;
         public final String text;
         public final String note;
+        final Mode mode;
 
         Step(String name, String text) { this(name, text, ""); }
 
-        Step(String name, String text, String note) {
+        Step(String name, String text, String note) { this(name, text, note, null); }
+
+        private Step(String name, String text, String note, Mode mode) {
             this.name = name;
             this.text = text;
             this.note = note;
+            this.mode = mode;
+        }
+
+        Step via(Mode format) {
+            return mode == null ? new Step(name, text, note, format) : this;
         }
     }
 
@@ -41,11 +49,17 @@ public final class Decoder {
         public final String input;
         public final List<Step> steps;
         public final String message;
+        final boolean stopped;
 
-        private Result(String input, List<Step> steps, String message) {
+        Result(String input, List<Step> steps, String message) {
+            this(input, steps, message, false);
+        }
+
+        private Result(String input, List<Step> steps, String message, boolean stopped) {
             this.input = input;
             this.steps = Collections.unmodifiableList(steps);
             this.message = message;
+            this.stopped = stopped;
         }
 
         public String output() {
@@ -85,16 +99,16 @@ public final class Decoder {
         String value = source;
         int total = value.length();
         for (;;) {
-            if (Thread.currentThread().isInterrupted()) return new Result(source, steps, "解码已停止。");
+            if (Thread.currentThread().isInterrupted()) return new Result(source, steps, "解码已停止。", true);
             Step step;
             try {
                 step = next(value, steps.isEmpty() ? first : Mode.AUTO);
             } catch (DecodeLimit e) {
-                return new Result(source, steps, e.getMessage());
+                return new Result(source, steps, e.getMessage(), true);
             }
             if (step == null) break;
             if (steps.size() >= MAX_STEPS || (total += step.text.length()) > MAX_TOTAL) {
-                return new Result(source, steps, "已到达解码上限，以下是最后一层可读结果。");
+                return new Result(source, steps, "已到达解码上限，以下是最后一层可读结果。", true);
             }
             steps.add(step);
             value = step.text;
@@ -124,7 +138,7 @@ public final class Decoder {
                 default: step = Packed.read(mode, trimmed, auto);
             }
             if (step != null && !value.equals(step.text) && TextBytes.readable(step.text)) {
-                return step;
+                return step.via(mode);
             }
         }
         return null;

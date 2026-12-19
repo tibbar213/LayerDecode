@@ -88,11 +88,10 @@ public final class MainActivity extends Screen {
         samples.addView(example(R.drawable.ic_link, "URL  →  Base64",
                 "SGVsbG8sIOS4lueVjO%2B8gQ%3D%3D"), MATCH, WRAP);
         divider(samples);
-        samples.addView(example(R.drawable.ic_code, "Unicode 转义",
-                "\\u4F60\\u597D\\uFF0C\\u4E16\\u754C\\uFF01"), MATCH, WRAP);
+        samples.addView(example(R.drawable.ic_layers, "整段选文 · 批量解码",
+                "问候：5L2g5aW9，设备：JUU4JTkzJTlEJUU3JTg5JTk5。"), MATCH, WRAP);
         divider(samples);
-        samples.addView(example(R.drawable.ic_layers, "URL  →  Base64  →  Hex",
-                "NGY0Yg%3D%3D"), MATCH, WRAP);
+        samples.addView(example(R.drawable.ic_code, "选择结果 · QQ 或 A", "UVE="), MATCH, WRAP);
         page.addView(samples, MATCH, WRAP);
         space(page, 24);
         LinearLayout privacy = row();
@@ -245,7 +244,8 @@ public final class MainActivity extends Screen {
         dialog().setTitle("如何使用解码")
                 .setMessage("在其他应用长按选中文字，点「解码」。菜单放不下时，展开「更多」查找。\n\n"
                         + "如果菜单没有这项，可以把选中的文字分享到「解码」，也可以在这里粘贴。\n\n"
-                        + "默认逐层识别，最多 12 步。点开解码过程可复制中间结果。若识别有误，点「指定格式」选择第一层。\n\n"
+                        + "可以选中一整段话。识别出多段编码时，点某一行查看过程或切换结果。右侧图标只复制这一段，底部按钮按顺序复制全部并返回。\n\n"
+                        + "有多种解法时，点选想要的结果。展开解码过程可复制任意一层。点「指定格式」可对完整选文指定第一层，后续自动识别，最多 12 层。\n\n"
                         + "解码全程离线，不改写选区，不保存历史。只有点粘贴时才读取剪贴板。")
                 .setNeutralButton("找不到菜单？", (d, i) -> showSelectionHelp())
                 .setPositiveButton("知道了", null).show();
