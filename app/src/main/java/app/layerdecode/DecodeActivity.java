@@ -106,7 +106,7 @@ public final class DecodeActivity extends Screen {
         if (pending != null) pending.cancel(true);
         final Decoder.Mode choice = first;
         sheet.removeAllViews();
-        TextView loading = label("正在识别…", 16, R.color.secondary, false);
+        TextView loading = label(tr("正在识别…", "Recognizing…"), 16, R.color.secondary, false);
         pad(loading, 6, 24);
         sheet.addView(loading);
         pending = worker.submit(() -> {
@@ -132,21 +132,25 @@ public final class DecodeActivity extends Screen {
         header.setPadding(0, dp(4), 0, dp(12));
         header.addView(symbol(R.drawable.mark, 0), dp(34), dp(34));
         space(header, 11);
-        String heading = batch ? "批量解码" : alternatives > 1 ? "选择结果" : decoded ? "解码结果" : "解码";
+        String heading = batch ? tr("批量解码", "Batch decode")
+                : alternatives > 1 ? tr("选择结果", "Choose a result")
+                : decoded ? tr("解码结果", "Decoded result") : tr("解码", "Decode");
         TextView title = label(heading, 20, R.color.ink, true);
         if (Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
         header.addView(title, WRAP, WRAP);
         if (decoded) {
             space(header, 11);
-            String info = batch ? count + " 段" : alternatives > 1 ? alternatives + " 种"
-                    : result.steps.size() + " 层";
+            String info = batch ? count + tr(" 段", " fragments")
+                    : alternatives > 1 ? alternatives + tr(" 种", " choices")
+                    : result.steps.size() + tr(" 层", " layers");
             TextView badge = label(info, 12, R.color.accent, true);
             badge.setBackground(rounded(R.color.accent_tint, 10, false));
             pad(badge, 9, 4);
             header.addView(badge);
         }
         header.addView(new android.widget.Space(this), grow());
-        header.addView(iconButton(R.drawable.ic_close, "关闭并返回", v -> finish()), dp(46), dp(46));
+        header.addView(iconButton(R.drawable.ic_close, tr("关闭并返回", "Close and return"),
+                v -> finish()), dp(46), dp(46));
         sheet.addView(header, MATCH, WRAP);
         ScrollView scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(true);
@@ -156,8 +160,10 @@ public final class DecodeActivity extends Screen {
         if (!model.notice.isEmpty()) warning(body, model.notice);
         if (model.extracted) {
             LinearLayout bar = row();
-            bar.addView(label(batch ? "按选文顺序排列" : "已提取编码片段", 14, R.color.secondary, false), grow());
-            Button original = button("查看选文", 0, false, v -> readFull("完整选文", model.original));
+            bar.addView(label(batch ? tr("按选文顺序排列", "In selection order")
+                    : tr("已提取编码片段", "Encoded fragments found"), 14, R.color.secondary, false), grow());
+            Button original = button(tr("查看选文", "View selection"), 0, false,
+                    v -> readFull(tr("完整选文", "Full selection"), model.original));
             original.setBackground(touch(0, 12, false));
             pad(original, 7, 6);
             bar.addView(original, WRAP, WRAP);
@@ -178,7 +184,7 @@ public final class DecodeActivity extends Screen {
         if (available) {
             sheet.addView(actions(decoded, batch), MATCH, WRAP);
         } else {
-            sheet.addView(button("关闭", 0, true, v -> finish()), MATCH, WRAP);
+            sheet.addView(button(tr("关闭", "Close"), 0, true, v -> finish()), MATCH, WRAP);
         }
     }
 
@@ -239,7 +245,8 @@ public final class DecodeActivity extends Screen {
         preview.setEllipsize(TextUtils.TruncateAt.END);
         text.addView(preview, MATCH, WRAP);
         space(text, 4);
-        String status = hasChoices ? selection.items.get(index).choices.size() + " 种结果  ·  " : "";
+        String status = hasChoices ? selection.items.get(index).choices.size()
+                + tr(" 种结果  ·  ", " choices ·  ") : "";
         TextView path = label(status + result.path(), 12, R.color.secondary, false);
         path.setMaxLines(1);
         path.setEllipsize(TextUtils.TruncateAt.END);
@@ -248,14 +255,15 @@ public final class DecodeActivity extends Screen {
         ImageView arrow = symbol(R.drawable.ic_down, R.color.secondary);
         arrow.setRotation(open[index] ? 180 : 0);
         toggle.addView(arrow, dp(18), dp(18));
-        toggle.setContentDescription((open[index] ? "收起" : "展开") + "第 " + (index + 1)
-                + " 段，" + preview.getText() + "，" + path.getText());
+        toggle.setContentDescription((open[index] ? tr("收起", "Collapse")
+                : tr("展开", "Expand")) + tr("第 ", " fragment ") + (index + 1)
+                + tr(" 段，", ": ") + preview.getText() + ", " + path.getText());
         toggle.setOnClickListener(v -> {
             open[index] = !open[index];
             renderItem(block, index);
         });
         line.addView(toggle, grow());
-        line.addView(copyIcon("第 " + (index + 1) + " 段", value), dp(46), dp(46));
+        line.addView(copyIcon(tr("第 ", "Fragment ") + (index + 1), value), dp(46), dp(46));
         return line;
     }
 
@@ -293,7 +301,8 @@ public final class DecodeActivity extends Screen {
             item.addView(detail, grow());
             if (!checked) {
                 final int position = i;
-                item.setContentDescription("选择结果 " + (i + 1) + "，" + preview.getText() + "，" + option.path());
+                item.setContentDescription(tr("选择结果 ", "Choice ") + (i + 1) + ", "
+                        + preview.getText() + ", " + option.path());
                 item.setOnClickListener(v -> {
                     selected[index] = position;
                     renderItem(block, index);
@@ -302,14 +311,14 @@ public final class DecodeActivity extends Screen {
             block.addView(item, MATCH, WRAP);
             if (checked && end < value.length()) {
                 space(block, 6);
-                block.addView(button("查看全文", R.drawable.ic_expand, false,
-                        v -> readFull("全文", value)), WRAP, WRAP);
+                block.addView(button(tr("查看全文", "View full text"), R.drawable.ic_expand, false,
+                        v -> readFull(tr("全文", "Full text"), value)), WRAP, WRAP);
             }
         }
     }
 
     private static String visible(String text, int end) {
-        if (text.trim().isEmpty()) return "（仅含空白字符）";
+        if (text.trim().isEmpty()) return Decoder.text("（仅含空白字符）", "(whitespace only)");
         return text.substring(0, end) + (end < text.length() ? "…" : "");
     }
 
@@ -319,15 +328,15 @@ public final class DecodeActivity extends Screen {
         pad(card, 17, 16);
         LinearLayout bar = row();
         int end = previewEnd(text, 480, 10);
-        String heading = decoded ? "结果文本" : "原文";
-        if (end < text.length()) heading += "预览";
+        String heading = decoded ? tr("结果文本", "Result") : tr("原文", "Original");
+        if (end < text.length()) heading += tr("预览", " preview");
         bar.addView(label(heading, 13, R.color.accent, true), grow());
         bar.addView(label(getString(R.string.character_count, text.codePointCount(0, text.length())),
                 12, R.color.secondary, false));
         card.addView(bar, MATCH, WRAP);
         space(card, 10);
         boolean blank = text.trim().isEmpty();
-        TextView value = label(blank ? "（仅含空白字符）" : text.substring(0, end),
+        TextView value = label(blank ? tr("（仅含空白字符）", "(whitespace only)") : text.substring(0, end),
                 text.length() <= 100 ? 21 : 16, R.color.ink, false);
         value.setTextIsSelectable(!blank);
         if (Build.VERSION.SDK_INT >= 26) value.setTextClassifier(android.view.textclassifier.TextClassifier.NO_OP);
@@ -338,7 +347,8 @@ public final class DecodeActivity extends Screen {
         card.addView(value, MATCH, WRAP);
         if (end < text.length()) {
             space(card, 10);
-            card.addView(button("查看全文", R.drawable.ic_expand, false, v -> readFull("全文", text)), WRAP, WRAP);
+            card.addView(button(tr("查看全文", "View full text"), R.drawable.ic_expand, false,
+                    v -> readFull(tr("全文", "Full text"), text)), WRAP, WRAP);
         }
         return card;
     }
@@ -352,7 +362,7 @@ public final class DecodeActivity extends Screen {
         toggle.setBackground(touch(0, 12, false));
         toggle.addView(symbol(R.drawable.ic_layers, R.color.secondary), dp(19), dp(19));
         space(toggle, 8);
-        toggle.addView(label("解码过程", 14, R.color.ink, true), WRAP, WRAP);
+        toggle.addView(label(tr("解码过程", "Decoding steps"), 14, R.color.ink, true), WRAP, WRAP);
         space(toggle, 12);
         StringBuilder path = new StringBuilder();
         for (Decoder.Step step : result.steps) {
@@ -372,7 +382,8 @@ public final class DecodeActivity extends Screen {
         LinearLayout list = column();
         section.addView(list, MATCH, WRAP);
         Runnable update = () -> {
-            toggle.setContentDescription((expanded ? "收起" : "展开") + "解码过程，" + path);
+            toggle.setContentDescription((expanded ? tr("收起", "Collapse")
+                    : tr("展开", "Expand")) + tr("解码过程，", " decoding steps, ") + path);
             arrow.setRotation(expanded ? 180 : 0);
             if (expanded && list.getChildCount() == 0) addHistory(list, result);
             list.setVisibility(expanded ? View.VISIBLE : View.GONE);
@@ -386,7 +397,8 @@ public final class DecodeActivity extends Screen {
     }
 
     private void addHistory(LinearLayout list, Decoder.Result result) {
-        addStep(list, selection.extracted ? "原文片段" : "原文", result.input);
+        addStep(list, selection.extracted ? tr("原文片段", "Original fragment")
+                : tr("原文", "Original"), result.input);
         for (int i = 0; i < result.steps.size(); i++) {
             Decoder.Step item = result.steps.get(i);
             String name = (i + 1) + "  ·  " + item.name;
@@ -411,24 +423,24 @@ public final class DecodeActivity extends Screen {
         detail.setBackground(touch(0, 10, false));
         line.addView(detail, grow());
         space(line, 6);
-        line.addView(copyIcon(name, text), dp(46), dp(46));
+            line.addView(copyIcon(name, text), dp(46), dp(46));
         list.addView(line, MATCH, WRAP);
     }
 
     private ImageButton copyIcon(String name, String text) {
-        return iconButton(R.drawable.ic_copy, "复制" + name, v -> {
+        return iconButton(R.drawable.ic_copy, tr("复制", "Copy") + name, v -> {
             if (copy(text)) {
                 ImageButton b = (ImageButton) v;
                 b.setImageResource(R.drawable.ic_check);
                 b.postDelayed(() -> b.setImageResource(R.drawable.ic_copy), 1600);
-                if (Build.VERSION.SDK_INT < 33) notifyUser("已复制");
+                if (Build.VERSION.SDK_INT < 33) notifyUser(tr("已复制", "Copied"));
             }
         });
     }
 
     private LinearLayout actions(boolean decoded, boolean batch) {
         LinearLayout bar = row();
-        Button adjust = button("指定格式", 0, false, v -> chooseMode(first, choice -> {
+        Button adjust = button(tr("指定格式", "Choose format"), 0, false, v -> chooseMode(first, choice -> {
             first = choice;
             expanded = false;
             selected = new int[0];
@@ -440,10 +452,12 @@ public final class DecodeActivity extends Screen {
         pad(adjust, 13, 10);
         bar.addView(adjust, WRAP, WRAP);
         space(bar, 12);
-        String action = batch ? "复制全部并返回" : decoded ? "复制并返回" : "复制原文并返回";
+        String action = batch ? tr("复制全部并返回", "Copy all and return")
+                : decoded ? tr("复制并返回", "Copy and return")
+                : tr("复制原文并返回", "Copy original and return");
         Button done = button(action, 0, true, v -> {
             if (!copy(selection.copyText(selected))) return;
-            if (Build.VERSION.SDK_INT < 33) notifyUser("已复制");
+            if (Build.VERSION.SDK_INT < 33) notifyUser(tr("已复制", "Copied"));
             finish();
         });
         pad(done, 7, 9);
@@ -482,8 +496,8 @@ public final class DecodeActivity extends Screen {
         layout.addView(scroll, new LinearLayout.LayoutParams(MATCH, WRAP, 1));
         LinearLayout navigation = row();
         navigation.setGravity(Gravity.CENTER);
-        Button prev = button("上一页", 0, false, null);
-        Button next = button("下一页", 0, false, null);
+        Button prev = button(tr("上一页", "Previous"), 0, false, null);
+        Button next = button(tr("下一页", "Next"), 0, false, null);
         TextView position = label("", 14, R.color.secondary, false);
         position.setGravity(Gravity.CENTER);
         navigation.addView(prev);
@@ -507,11 +521,12 @@ public final class DecodeActivity extends Screen {
         prev.setOnClickListener(v -> { page[0]--; update.run(); });
         next.setOnClickListener(v -> { page[0]++; update.run(); });
         update.run();
-        AlertDialog d = dialog().setTitle(name).setView(layout).setNegativeButton("关闭", null)
-                .setPositiveButton("复制全文", null).show();
+        AlertDialog d = dialog().setTitle(name).setView(layout)
+                .setNegativeButton(tr("关闭", "Close"), null)
+                .setPositiveButton(tr("复制全文", "Copy full text"), null).show();
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             if (copy(text)) {
-                if (Build.VERSION.SDK_INT < 33) notifyUser("已复制全文");
+                if (Build.VERSION.SDK_INT < 33) notifyUser(tr("已复制全文", "Copied full text"));
                 d.dismiss();
             }
         });

@@ -15,6 +15,19 @@ import java.util.zip.DeflaterOutputStream;
 import java.util.zip.GZIPOutputStream;
 
 public class DecoderTest {
+    @Test public void englishPresentationCanBeSelectedWithoutChangingTheDecoder() {
+        boolean previous = Decoder.isEnglish();
+        try {
+            Decoder.setEnglish(true);
+            assertEquals("Auto detect", Decoder.Mode.AUTO.title());
+            assertEquals("The text is too long. Select it in sections of at most 65,536 characters.",
+                    Decoder.decode("x".repeat(Decoder.MAX_INPUT + 1)).message);
+            assertEquals("Base64  →  URL", Decoder.decode("JUU4JTkzJTlEJUU3JTg5JTk5").path());
+        } finally {
+            Decoder.setEnglish(previous);
+        }
+    }
+
     private static void expect(String expected, String input) {
         Decoder.Result result = Decoder.decode(input);
         assertEquals(input + " via " + result.path(), expected, result.output());

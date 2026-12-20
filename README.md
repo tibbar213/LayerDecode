@@ -1,8 +1,10 @@
 # 解码 · LayerDecode
 
-在 Android 上选中一段话，点 **解码**，就能提取其中的编码、逐层解开并复制结果。支持批量处理，安装即用。全程离线，零权限，支持 Android 6.0 及以上。
+在 Android 上选中一段话，点 **解码**，就能提取其中的编码、逐层解开并复制结果。支持批量处理，安装即用。全程离线，零权限，支持 Android 6.0 及以上。英文系统会自动显示英文界面。
 
-**[下载 APK · 1.2.0](https://github.com/tibbar213/LayerDecode/releases/download/v1.2.0/LayerDecode-1.2.0.apk)** · [批量解码录屏](https://github.com/tibbar213/LayerDecode/releases/download/v1.2.0/LayerDecode-1.2.0-demo.mp4) · [SHA-256 校验文件](https://github.com/tibbar213/LayerDecode/releases/download/v1.2.0/LayerDecode-1.2.0.apk.sha256) · [全部版本](https://github.com/tibbar213/LayerDecode/releases)
+**[English documentation](README.en.md)**
+
+**[下载 APK · 1.3.0](https://github.com/tibbar213/LayerDecode/releases/download/v1.3.0/LayerDecode-1.3.0.apk)** · [批量解码录屏](https://github.com/tibbar213/LayerDecode/releases/download/v1.3.0/LayerDecode-1.3.0-demo.mp4) · [SHA-256 校验文件](https://github.com/tibbar213/LayerDecode/releases/download/v1.3.0/LayerDecode-1.3.0.apk.sha256) · [全部版本](https://github.com/tibbar213/LayerDecode/releases)
 
 <p align="center">
   <img src="docs/images/selection.png" width="30%" alt="在系统选文菜单中选择解码">
@@ -10,7 +12,7 @@
   <img src="docs/images/choices.png" width="30%" alt="在 QQ 和 A 两个结果中选择">
 </p>
 
-An offline, permission-free Android text decoder. Select or share text to **解码** to find encoded fragments, review alternative results and copy one layer or the entire batch. The interface is in Simplified Chinese.
+An offline, permission-free Android text decoder. Select or share text to **Decode** to find encoded fragments, review alternative results and copy one layer or the entire batch. The app follows the system language and includes English and Simplified Chinese.
 
 ## 用法
 

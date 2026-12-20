@@ -28,11 +28,23 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import app.layerdecode.core.Decoder;
+import java.util.Locale;
 
 /** Small, framework-only widgets shared by the launcher and the text action. */
 abstract class Screen extends Activity {
     static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
     static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
+
+    @Override protected void onCreate(android.os.Bundle state) {
+        super.onCreate(state);
+        android.content.res.Configuration config = getResources().getConfiguration();
+        Locale locale = Build.VERSION.SDK_INT >= 24 ? config.getLocales().get(0) : config.locale;
+        Decoder.setEnglish(!"zh".equals(locale.getLanguage()));
+    }
+
+    final String tr(String chinese, String english) {
+        return Decoder.text(chinese, english);
+    }
 
     final int dp(int n) {
         return Math.round(n * getResources().getDisplayMetrics().density);
@@ -156,15 +168,16 @@ abstract class Screen extends Activity {
     final void chooseMode(Decoder.Mode current, ModeChange change) {
         Decoder.Mode[] modes = Decoder.Mode.values();
         String[] titles = new String[modes.length];
-        for (int i = 0; i < modes.length; i++) titles[i] = modes[i].title;
-        AlertDialog.Builder formats = dialog().setTitle("选择第一层的解码方式")
+        for (int i = 0; i < modes.length; i++) titles[i] = modes[i].title();
+        AlertDialog.Builder formats = dialog().setTitle(tr("选择第一层的解码方式", "Choose the first decoding format"))
                 .setSingleChoiceItems(titles, current.ordinal(), (d, i) -> {
                     d.dismiss();
                     change.select(modes[i]);
-                }).setNegativeButton("取消", null);
+                }).setNegativeButton(tr("取消", "Cancel"), null);
         // The system list scrolls to the checked format. Keep automatic detection in reach.
         if (current != Decoder.Mode.AUTO) {
-            formats.setNeutralButton("恢复自动识别", (d, i) -> change.select(Decoder.Mode.AUTO));
+            formats.setNeutralButton(tr("恢复自动识别", "Restore auto detect"),
+                    (d, i) -> change.select(Decoder.Mode.AUTO));
         }
         formats.show();
     }
@@ -179,7 +192,7 @@ abstract class Screen extends Activity {
 
     final boolean copy(String text) {
         try {
-            ClipData clip = ClipData.newPlainText("解码", text);
+            ClipData clip = ClipData.newPlainText(tr("解码", "Decode"), text);
             if (Build.VERSION.SDK_INT >= 24) {
                 PersistableBundle extras = new PersistableBundle();
                 String key = Build.VERSION.SDK_INT >= 33
@@ -190,7 +203,8 @@ abstract class Screen extends Activity {
             getSystemService(ClipboardManager.class).setPrimaryClip(clip);
             return true;
         } catch (RuntimeException e) {
-            notifyUser("无法写入剪贴板，请长按文字复制。");
+            notifyUser(tr("无法写入剪贴板，请长按文字复制。",
+                    "Could not write to the clipboard. Long-press the text to copy it."));
             return false;
         }
     }

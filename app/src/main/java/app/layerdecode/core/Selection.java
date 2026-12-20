@@ -151,7 +151,8 @@ public final class Selection {
         private void consider(int start, int end, boolean grouped) {
             if (start == 0 && end == text.length()) return;
             if (++probes > MAX_PROBES) {
-                notice = "选文中的片段太多，已停止查找。请分段选择。";
+                notice = Decoder.text("选文中的片段太多，已停止查找。请分段选择。",
+                        "There are too many fragments. Search stopped. Select fewer sections.");
                 return;
             }
             Result result = Decoder.decode(text.substring(start, end));
@@ -161,7 +162,9 @@ public final class Selection {
             }
             if (!reliable(result, grouped)) return;
             if (items.size() == MAX_ITEMS) {
-                notice = "只显示前 " + MAX_ITEMS + " 个结果，请分段选择其余内容。";
+                notice = Decoder.text("只显示前 ", "Showing the first ") + MAX_ITEMS
+                        + Decoder.text(" 个结果，请分段选择其余内容。",
+                                " results. Select the remaining text in sections.");
                 return;
             }
             if (hasContext(lastEnd, start)) context = true;
@@ -174,7 +177,8 @@ public final class Selection {
             }
             maxCopySize += longest + (items.isEmpty() ? 0 : 1);
             if (maxCopySize > Decoder.MAX_BYTES || historySize > Decoder.MAX_TOTAL) {
-                notice = "批量结果过长，已停止提取。请分段选择其余内容。";
+                notice = Decoder.text("批量结果过长，已停止提取。请分段选择其余内容。",
+                        "The batch result is too long. Extraction stopped. Select the remaining text in sections.");
                 return;
             }
             items.add(item);

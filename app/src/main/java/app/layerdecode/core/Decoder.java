@@ -10,17 +10,35 @@ public final class Decoder {
     public static final int MAX_BYTES = 131_072;
     public static final int MAX_STEPS = 12;
     static final int MAX_TOTAL = 524_288;
+    private static volatile boolean english;
+
+    /** The Android shell configures this once per Activity. JVM tests keep Chinese by default. */
+    public static void setEnglish(boolean value) { english = value; }
+
+    public static boolean isEnglish() { return english; }
+
+    public static String text(String chinese, String englishText) {
+        return english ? englishText : chinese;
+    }
 
     public enum Mode {
-        AUTO("自动识别"), BASE64("Base64 / URL-safe"), HEX("Hex 十六进制"),
-        URL("URL 百分号"), FORM("表单 URL（+ 为空格）"), UNICODE("Unicode / 转义"),
-        HTML("HTML 实体"), BASE32("Base32"), BINARY("二进制"), DECIMAL("十进制字节"),
-        OCTAL("八进制字节"), BASE58("Base58"), ASCII85("Ascii85"),
-        QUOTED_PRINTABLE("Quoted-Printable"), MIME("邮件标题"), DATA_URI("Data URI");
+        AUTO("自动识别", "Auto detect"), BASE64("Base64 / URL-safe", "Base64 / URL-safe"),
+        HEX("Hex 十六进制", "Hex"), URL("URL 百分号", "URL percent-encoding"),
+        FORM("表单 URL（+ 为空格）", "Form URL (+ as space)"),
+        UNICODE("Unicode / 转义", "Unicode / escapes"), HTML("HTML 实体", "HTML entities"),
+        BASE32("Base32", "Base32"), BINARY("二进制", "Binary"), DECIMAL("十进制字节", "Decimal bytes"),
+        OCTAL("八进制字节", "Octal bytes"), BASE58("Base58", "Base58"), ASCII85("Ascii85", "Ascii85"),
+        QUOTED_PRINTABLE("Quoted-Printable", "Quoted-Printable"), MIME("邮件标题", "MIME header"),
+        DATA_URI("Data URI", "Data URI");
 
-        public final String title;
+        private final String chinese, english;
 
-        Mode(String title) { this.title = title; }
+        Mode(String chinese, String english) {
+            this.chinese = chinese;
+            this.english = english;
+        }
+
+        public String title() { return Decoder.text(chinese, english); }
     }
 
     public static final class Step {
@@ -91,15 +109,18 @@ public final class Decoder {
     public static Result decode(String source, Mode first) {
         List<Step> steps = new ArrayList<>();
         if (source == null || source.trim().isEmpty()) {
-            return new Result("", steps, "没有收到文字，请重新选择或粘贴文本。");
+            return new Result("", steps, text("没有收到文字，请重新选择或粘贴文本。",
+                    "No text was received. Select or paste text and try again."));
         }
         if (source.length() > MAX_INPUT) {
-            return new Result("", steps, "文本过长，请分段选择，每段最多 65,536 个字符。");
+            return new Result("", steps, text("文本过长，请分段选择，每段最多 65,536 个字符。",
+                    "The text is too long. Select it in sections of at most 65,536 characters."));
         }
         String value = source;
         int total = value.length();
         for (;;) {
-            if (Thread.currentThread().isInterrupted()) return new Result(source, steps, "解码已停止。", true);
+            if (Thread.currentThread().isInterrupted()) return new Result(source, steps,
+                    text("解码已停止。", "Decoding stopped."), true);
             Step step;
             try {
                 step = next(value, steps.isEmpty() ? first : Mode.AUTO);
@@ -108,7 +129,9 @@ public final class Decoder {
             }
             if (step == null) break;
             if (steps.size() >= MAX_STEPS || (total += step.text.length()) > MAX_TOTAL) {
-                return new Result(source, steps, "已到达解码上限，以下是最后一层可读结果。", true);
+                return new Result(source, steps,
+                        text("已到达解码上限，以下是最后一层可读结果。",
+                                "The decoding limit was reached. Showing the last readable layer."), true);
             }
             steps.add(step);
             value = step.text;
@@ -116,8 +139,10 @@ public final class Decoder {
         String message = "";
         if (steps.isEmpty()) {
             message = first == Mode.AUTO
-                    ? "没有识别出可解码的文本。可手动指定格式，或检查选区是否完整。"
-                    : "按所选格式未得到可读文本，请检查原文或换一种格式。";
+                    ? text("没有识别出可解码的文本。可手动指定格式，或检查选区是否完整。",
+                            "No decodable text was recognized. Choose a format or check that the selection is complete.")
+                    : text("按所选格式未得到可读文本，请检查原文或换一种格式。",
+                            "The selected format produced no readable text. Check the source or choose another format.");
         }
         return new Result(source, steps, message);
     }

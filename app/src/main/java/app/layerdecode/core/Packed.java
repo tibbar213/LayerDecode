@@ -44,11 +44,12 @@ final class Packed {
             case ASCII85:
                 return TextBytes.fromBytes("Ascii85", ascii85(input, auto), !auto);
             case BINARY:
-                return TextBytes.fromBytes("二进制", bitString(input), true);
+                return TextBytes.fromBytes(Decoder.text("二进制", "Binary"), bitString(input), true);
             case OCTAL:
-                return TextBytes.fromBytes("八进制", numbers(input, 8, auto), true);
+                return TextBytes.fromBytes(Decoder.text("八进制", "Octal"), numbers(input, 8, auto), true);
             case DECIMAL: {
-                Decoder.Step decimal = TextBytes.fromBytes("十进制", numbers(input, 10, auto), true);
+                Decoder.Step decimal = TextBytes.fromBytes(Decoder.text("十进制", "Decimal"),
+                        numbers(input, 10, auto), true);
                 if (auto && decimal != null) {
                     // Two-digit byte groups can mean either base. Prefer words over punctuation.
                     Decoder.Step hex = TextBytes.fromBytes("Hex", hex(input, true), false);

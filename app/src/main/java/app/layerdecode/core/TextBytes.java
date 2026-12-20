@@ -25,7 +25,8 @@ final class TextBytes {
             boolean zlib = (first & 15) == 8 && first <= 120
                     && (first * 256 + (bytes[1] & 255)) % 31 == 0 && (bytes[1] & 32) == 0;
             if (!gzip && !zlib) break;
-            if (uncompressed >= 3) throw new Decoder.DecodeLimit("压缩层数过多，已停止展开。");
+            if (uncompressed >= 3) throw new Decoder.DecodeLimit(Decoder.text(
+                    "压缩层数过多，已停止展开。", "Too many compressed layers. Expansion stopped."));
             byte[] expanded = inflate(bytes, gzip);
             if (expanded == null) break;  // Header-like bytes can also occur in ordinary text.
             uncompressed++;
@@ -108,7 +109,9 @@ final class TextBytes {
             byte[] chunk = new byte[4096];
             for (int read; (read = in.read(chunk)) != -1;) {
                 if (read > Decoder.MAX_BYTES - buffer.size()) {
-                    throw new Decoder.DecodeLimit("解压后的数据超过 128 KiB，已停止展开。");
+                    throw new Decoder.DecodeLimit(Decoder.text(
+                            "解压后的数据超过 128 KiB，已停止展开。",
+                            "Decompressed data exceeds 128 KiB. Expansion stopped."));
                 }
                 buffer.write(chunk, 0, read);
             }

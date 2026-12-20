@@ -59,14 +59,15 @@ public final class MainActivity extends Screen {
         LinearLayout header = row();
         header.addView(symbol(R.drawable.mark, 0), dp(42), dp(42));
         space(header, 12);
-        header.addView(label("解码", 25, R.color.ink, true), grow());
-        ImageButton help = iconButton(R.drawable.ic_help, "使用说明", v -> showHelp());
+        header.addView(label(tr("解码", "Decode"), 25, R.color.ink, true), grow());
+        ImageButton help = iconButton(R.drawable.ic_help, tr("使用说明", "Help"), v -> showHelp());
         header.addView(help, dp(46), dp(46));
         page.addView(header, MATCH, WRAP);
         space(page, 3);
         LinearLayout lead = row();
-        lead.addView(label("选中文字，在菜单里点「解码」。", 15, R.color.secondary, false), grow());
-        Button missing = button("找不到？", 0, false, v -> showSelectionHelp());
+        lead.addView(label(tr("选中文字，在菜单里点「解码」。",
+                "Select text and tap “Decode” in the menu."), 15, R.color.secondary, false), grow());
+        Button missing = button(tr("找不到？", "Can’t find it?"), 0, false, v -> showSelectionHelp());
         missing.setBackground(touch(0, 12, false));
         missing.setMinHeight(dp(48));
         pad(missing, 5, 6);
@@ -75,30 +76,32 @@ public final class MainActivity extends Screen {
         space(page, 7);
         page.addView(editor(), MATCH, WRAP);
         space(page, 14);
-        Button go = button("开始解码", 0, true, v -> run(input.getText().toString(), mode));
+        Button go = button(tr("开始解码", "Decode"), 0, true, v -> run(input.getText().toString(), mode));
         page.addView(go, MATCH, WRAP);
         space(page, 27);
         LinearLayout heading = row();
-        heading.addView(label("试试示例", 18, R.color.ink, true), grow());
-        heading.addView(label("点按查看结果", 13, R.color.secondary, false));
+        heading.addView(label(tr("试试示例", "Try an example"), 18, R.color.ink, true), grow());
+        heading.addView(label(tr("点按查看结果", "Tap to see the result"), 13, R.color.secondary, false));
         page.addView(heading, MATCH, WRAP);
         space(page, 12);
         LinearLayout samples = column();
         samples.setBackground(rounded(R.color.surface, 20, true));
-        samples.addView(example(R.drawable.ic_link, "URL  →  Base64",
+        samples.addView(example(R.drawable.ic_link, tr("URL  →  Base64", "URL  →  Base64"),
                 "SGVsbG8sIOS4lueVjO%2B8gQ%3D%3D"), MATCH, WRAP);
         divider(samples);
-        samples.addView(example(R.drawable.ic_layers, "整段选文 · 批量解码",
+        samples.addView(example(R.drawable.ic_layers, tr("整段选文 · 批量解码", "Full selection · batch decode"),
                 "问候：5L2g5aW9，设备：JUU4JTkzJTlEJUU3JTg5JTk5。"), MATCH, WRAP);
         divider(samples);
-        samples.addView(example(R.drawable.ic_code, "选择结果 · QQ 或 A", "UVE="), MATCH, WRAP);
+        samples.addView(example(R.drawable.ic_code, tr("选择结果 · QQ 或 A", "Choose a result · QQ or A"),
+                "UVE="), MATCH, WRAP);
         page.addView(samples, MATCH, WRAP);
         space(page, 24);
         LinearLayout privacy = row();
         privacy.setGravity(Gravity.CENTER);
         privacy.addView(symbol(R.drawable.ic_shield, R.color.secondary), dp(16), dp(16));
         space(privacy, 6);
-        privacy.addView(label("本机离线处理，不保存历史", 13, R.color.secondary, false));
+        privacy.addView(label(tr("本机离线处理，不保存历史",
+                "Processed offline on this device. No history is saved."), 13, R.color.secondary, false));
         page.addView(privacy, MATCH, WRAP);
         setContentView(root);
         fitWindow(root, null);
@@ -111,22 +114,22 @@ public final class MainActivity extends Screen {
         card.setBackground(rounded(R.color.surface, 22, true));
         card.setPadding(dp(17), dp(10), dp(13), dp(9));
         LinearLayout bar = row();
-        bar.addView(label("输入文本", 17, R.color.ink, true), grow());
-        ImageButton clear = iconButton(R.drawable.ic_close, "清空输入", v -> input.setText(""));
+        bar.addView(label(tr("输入文本", "Input text"), 17, R.color.ink, true), grow());
+        ImageButton clear = iconButton(R.drawable.ic_close, tr("清空输入", "Clear input"), v -> input.setText(""));
         clear.setVisibility(View.GONE);
         bar.addView(clear, dp(44), dp(44));
-        Button paste = button("粘贴", R.drawable.ic_paste, false, v -> paste());
+        Button paste = button(tr("粘贴", "Paste"), R.drawable.ic_paste, false, v -> paste());
         paste.setBackground(touch(0, 14, false));
         pad(paste, 6, 6);
         bar.addView(paste, WRAP, WRAP);
         card.addView(bar, MATCH, WRAP);
         input = new EditText(this);
         input.setId(R.id.source_input);
-        input.setContentDescription("待解码文本");
+        input.setContentDescription(tr("待解码文本", "Text to decode"));
         input.setTextSize(16);
         input.setTextColor(getColor(R.color.ink));
         input.setHintTextColor(getColor(R.color.hint));
-        input.setHint("在这里输入或粘贴编码文本…");
+        input.setHint(tr("在这里输入或粘贴编码文本…", "Type or paste encoded text here…"));
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE
                 | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         input.setTypeface(Typeface.MONOSPACE);
@@ -140,7 +143,8 @@ public final class MainActivity extends Screen {
         input.setSaveEnabled(false);
         input.setFilters(new InputFilter[]{(source, start, end, dest, dstart, dend) -> {
             if (end - start + dest.length() - (dend - dstart) <= Decoder.MAX_INPUT) return null;
-            notifyUser("输入过长，请分段粘贴，每段最多 65,536 个字符。");
+            notifyUser(tr("输入过长，请分段粘贴，每段最多 65,536 个字符。",
+                    "Input is too long. Paste it in sections of at most 65,536 characters."));
             return dest.subSequence(dstart, dend);
         }});
         if (Build.VERSION.SDK_INT >= 26) {
@@ -157,17 +161,17 @@ public final class MainActivity extends Screen {
         picker.setMinimumHeight(dp(46));
         picker.addView(symbol(R.drawable.ic_tune, R.color.accent), dp(19), dp(19));
         space(picker, 8);
-        modeName = label(mode.title, 14, R.color.accent, true);
+        modeName = label(mode.title(), 14, R.color.accent, true);
         modeName.setMaxLines(2);
         picker.addView(modeName, WRAP, WRAP);
         space(picker, 5);
         picker.addView(symbol(R.drawable.ic_down, R.color.accent), dp(16), dp(16));
         picker.setOnClickListener(v -> chooseMode(mode, choice -> {
             mode = choice;
-            modeName.setText(mode.title);
+            modeName.setText(mode.title());
         }));
         controls.addView(picker, grow());
-        TextView count = label("0 字符", 13, R.color.secondary, false);
+        TextView count = label(getString(R.string.character_count, 0), 13, R.color.secondary, false);
         pad(count, 5, 0);
         controls.addView(count, WRAP, WRAP);
         card.addView(controls, MATCH, WRAP);
@@ -216,14 +220,16 @@ public final class MainActivity extends Screen {
             ClipData clip = getSystemService(ClipboardManager.class).getPrimaryClip();
             CharSequence text = clip == null || clip.getItemCount() == 0 ? null : clip.getItemAt(0).getText();
             if (text == null || text.length() == 0) {
-                notifyUser("剪贴板中没有纯文本。");
+                notifyUser(tr("剪贴板中没有纯文本.", "The clipboard has no plain text."));
             } else if (text.length() > Decoder.MAX_INPUT) {
-                notifyUser("剪贴板文字过长，请分段粘贴。");
+                notifyUser(tr("剪贴板文字过长，请分段粘贴。",
+                        "Clipboard text is too long. Paste it in sections."));
             } else {
                 setInput(text.toString());
             }
         } catch (RuntimeException denied) {
-            notifyUser("无法读取剪贴板，请长按输入框粘贴。");
+            notifyUser(tr("无法读取剪贴板，请长按输入框粘贴。",
+                    "Could not read the clipboard. Long-press the input to paste."));
         }
     }
 
@@ -232,7 +238,7 @@ public final class MainActivity extends Screen {
         if (text.trim().isEmpty()) {
             input.requestFocus();
             keyboard.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT);
-            notifyUser("请先输入或粘贴文本。");
+            notifyUser(tr("请先输入或粘贴文本.", "Enter or paste text first."));
             return;
         }
         keyboard.hideSoftInputFromWindow(input.getWindowToken(), 0);
@@ -241,20 +247,28 @@ public final class MainActivity extends Screen {
     }
 
     private void showHelp() {
-        dialog().setTitle("如何使用解码")
-                .setMessage("在其他应用长按选中文字，点「解码」。菜单放不下时，展开「更多」查找。\n\n"
-                        + "如果菜单没有这项，可以把选中的文字分享到「解码」，也可以在这里粘贴。\n\n"
-                        + "可以选中一整段话。识别出多段编码时，点某一行查看过程或切换结果。右侧图标只复制这一段，底部按钮按顺序复制全部并返回。\n\n"
-                        + "有多种解法时，点选想要的结果。展开解码过程可复制任意一层。点「指定格式」可对完整选文指定第一层，后续自动识别，最多 12 层。\n\n"
-                        + "解码全程离线，不改写选区，不保存历史。只有点粘贴时才读取剪贴板。")
-                .setNeutralButton("找不到菜单？", (d, i) -> showSelectionHelp())
-                .setPositiveButton("知道了", null).show();
+        dialog().setTitle(tr("如何使用解码", "How to use Decode"))
+                .setMessage(tr(
+                        "在其他应用长按选中文字，点「解码」。菜单放不下时，展开「更多」查找。\n\n"
+                                + "如果菜单没有这项，可以把选中的文字分享到「解码」，也可以在这里粘贴。\n\n"
+                                + "可以选中一整段话。识别出多段编码时，点某一行查看过程或切换结果。右侧图标只复制这一段，底部按钮按顺序复制全部并返回。\n\n"
+                                + "有多种解法时，点选想要的结果。展开解码过程可复制任意一层。点「指定格式」可对完整选文指定第一层，后续自动识别，最多 12 层。\n\n"
+                                + "解码全程离线，不改写选区，不保存历史。只有点粘贴时才读取剪贴板。",
+                        "In another app, long-press selected text and tap “Decode”. If the menu is full, expand “More”.\n\n"
+                                + "If it is missing, share the selected text to “Decode”, or paste it here.\n\n"
+                                + "You can select a whole paragraph. When several fragments are found, tap a row to inspect its steps or choose a result. The copy icon copies only that row, while the bottom button copies all rows and returns.\n\n"
+                                + "When more than one interpretation is available, choose the one you want. Expand the decoding steps to copy any layer. “Choose format” fixes the first layer for the full selection, then detection continues for up to 12 layers.\n\n"
+                                + "Everything is processed offline. The selection is never rewritten and no history is saved. The clipboard is read only when you tap Paste."))
+                .setNeutralButton(tr("找不到菜单？", "Can’t find the menu?"),
+                        (d, i) -> showSelectionHelp())
+                .setPositiveButton(tr("知道了", "Got it"), null).show();
     }
 
     private void showSelectionHelp() {
-        String hint = "先展开选文菜单的「更多」。如果没有「解码」，可以用选区的「分享」→「解码」，或复制后回来粘贴。";
-        AlertDialog.Builder builder = dialog().setTitle("找不到「解码」？")
-                .setNegativeButton("关闭", null);
+        String hint = tr("先展开选文菜单的「更多」。如果没有「解码」，可以用选区的「分享」→「解码」，或复制后回来粘贴。",
+                "First expand “More” in the text-selection menu. If “Decode” is missing, use the selection’s “Share” → “Decode”, or copy the text and paste it here.");
+        AlertDialog.Builder builder = dialog().setTitle(tr("找不到「解码」？", "Can’t find “Decode”?"))
+                .setNegativeButton(tr("关闭", "Close"), null);
         if (Build.VERSION.SDK_INT < 30) {
             builder.setMessage(hint).show();
             return;
@@ -265,24 +279,27 @@ public final class MainActivity extends Screen {
         scroll.addView(body, MATCH, WRAP);
         body.addView(label(hint, 15, R.color.secondary, false), MATCH, WRAP);
         space(body, 18);
-        body.addView(label("让其他应用识别「解码」", 17, R.color.ink, true), MATCH, WRAP);
+        body.addView(label(tr("让其他应用识别「解码」", "Help another app discover “Decode”"),
+                17, R.color.ink, true), MATCH, WRAP);
         space(body, 8);
-        body.addView(label("从这里打开应用，再长按选中文字试试。对方会知道是「解码」打开了它。不会发送输入框或剪贴板里的文字。",
+        body.addView(label(tr("从这里打开应用，再长按选中文字试试。对方会知道是「解码」打开了它。不会发送输入框或剪贴板里的文字。",
+                "Open an app from here, then try selecting text again. It will know that “Decode” opened it. Your input and clipboard are not sent."),
                 15, R.color.secondary, false), MATCH, WRAP);
         space(body, 16);
         AlertDialog popup = builder.setView(scroll).create();
-        body.addView(button("选择应用", 0, true, v -> {
+        body.addView(button(tr("选择应用", "Choose an app"), 0, true, v -> {
             popup.dismiss();
             pickApp();
         }), MATCH, WRAP);
         space(body, 10);
-        body.addView(button("在 GitHub 打开本项目", 0, false, v -> {
+        body.addView(button(tr("在 GitHub 打开本项目", "Open this project on GitHub"), 0, false, v -> {
             popup.dismiss();
             openForSelection(new Intent(Intent.ACTION_VIEW, Uri.parse(REPOSITORY))
                     .setPackage("com.github.android"));
         }), MATCH, WRAP);
         space(body, 13);
-        body.addView(label("部分应用会自定义菜单，仍可能不显示。手机重启后可能需要再操作一次。",
+        body.addView(label(tr("部分应用会自定义菜单，仍可能不显示。手机重启后可能需要再操作一次。",
+                "Some apps customize their menus, so the action may still be hidden. You may need to repeat this after a reboot."),
                 13, R.color.secondary, false), MATCH, WRAP);
         popup.show();
     }
@@ -294,7 +311,8 @@ public final class MainActivity extends Screen {
             startActivityForResult(new Intent(Intent.ACTION_PICK_ACTIVITY)
                     .putExtra(Intent.EXTRA_INTENT, launcher), PICK_APP);
         } catch (ActivityNotFoundException | SecurityException unavailable) {
-            notifyUser("系统不支持选择应用，请试试选中文字后分享给「解码」。");
+            notifyUser(tr("系统不支持选择应用，请试试选中文字后分享给「解码」。",
+                    "App selection is not supported. Try sharing selected text to “Decode”."));
         }
     }
 
@@ -303,7 +321,8 @@ public final class MainActivity extends Screen {
         if (request != PICK_APP || result != RESULT_OK || data == null) return;
         ComponentName component = data.getComponent();
         if (component == null || getPackageName().equals(component.getPackageName())) {
-            notifyUser("请选择需要长按选中文字的其他应用。");
+            notifyUser(tr("请选择需要长按选中文字的其他应用。",
+                    "Choose another app where you can select text."));
             return;
         }
         // Never forward a returned intent's data, flags, extras or URI grants.
@@ -322,8 +341,11 @@ public final class MainActivity extends Screen {
                 startActivityForResult(target, OPEN_APP);
             }
         } catch (ActivityNotFoundException | SecurityException unavailable) {
-            notifyUser(target.getData() == null ? "无法打开所选应用，请用选区里的「分享」。"
-                    : "无法打开 GitHub 项目，请用「选择应用」手动打开 GitHub。");
+            notifyUser(target.getData() == null
+                    ? tr("无法打开所选应用，请用选区里的「分享」。",
+                            "Could not open the selected app. Use the selection’s “Share”.")
+                    : tr("无法打开 GitHub 项目，请用「选择应用」手动打开 GitHub。",
+                            "Could not open the GitHub project. Use “Choose an app” to open GitHub manually."));
         }
     }
 

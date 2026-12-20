@@ -48,7 +48,8 @@ final class Escapes {
 
     static Decoder.Step percent(String s, boolean form) {
         if (s.indexOf('%') < 0 && !(form && s.indexOf('+') >= 0)) return null;
-        return runs(form ? "表单 URL" : "URL", form ? s.replace('+', ' ') : s, "%", form);
+        return runs(form ? Decoder.text("表单 URL", "Form URL")
+                : Decoder.text("URL", "URL"), form ? s.replace('+', ' ') : s, "%", form);
     }
 
     static Decoder.Step quotedPrintable(String s, boolean auto) {
@@ -103,7 +104,8 @@ final class Escapes {
                 changed = true;
             }
         }
-        String note = partial ? "保留了无效转义" : gb ? "GB18030" : "";
+        String note = partial ? Decoder.text("保留了无效转义", "invalid escape preserved")
+                : gb ? "GB18030" : "";
         return changed ? new Decoder.Step(name, out.toString(), note) : null;
     }
 
@@ -185,7 +187,8 @@ final class Escapes {
             i++;
         }
         if (!changed || auto && !strong && !quoted) return null;
-        return new Decoder.Step(hexBytes ? "Hex 转义" : "Unicode", out.toString());
+        return new Decoder.Step(hexBytes ? Decoder.text("Hex 转义", "Hex escapes")
+                : "Unicode", out.toString());
     }
 
     private static int hexPoint(String s, int start, int end) {
@@ -276,7 +279,8 @@ final class Escapes {
             result.append(text);
             from = m.end();
         }
-        return from == 0 ? null : new Decoder.Step("邮件标题", result.append(s, from, s.length()).toString());
+        return from == 0 ? null : new Decoder.Step(Decoder.text("邮件标题", "MIME header"),
+                result.append(s, from, s.length()).toString());
     }
 
     private static byte[] mailQ(String s) {
