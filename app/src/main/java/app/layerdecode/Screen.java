@@ -34,16 +34,48 @@ import java.util.Locale;
 abstract class Screen extends Activity {
     static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
     static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
+    private static final String SETTINGS = "layerdecode.settings";
+    private static final String LANGUAGE = "language";
 
     @Override protected void onCreate(android.os.Bundle state) {
         super.onCreate(state);
+        configureLanguage();
+    }
+
+    private void configureLanguage() {
         android.content.res.Configuration config = getResources().getConfiguration();
         Locale locale = Build.VERSION.SDK_INT >= 24 ? config.getLocales().get(0) : config.locale;
-        Decoder.setEnglish(!"zh".equals(locale.getLanguage()));
+        String choice = getSharedPreferences(SETTINGS, MODE_PRIVATE)
+                .getString(LANGUAGE, "system");
+        Decoder.setEnglish("en".equals(choice)
+                || ("system".equals(choice) && !"zh".equals(locale.getLanguage())));
     }
 
     final String tr(String chinese, String english) {
         return Decoder.text(chinese, english);
+    }
+
+    final String languageButtonLabel() {
+        return Decoder.isEnglish() ? "中文" : "English";
+    }
+
+    final void chooseLanguage() {
+        String choice = getSharedPreferences(SETTINGS, MODE_PRIVATE)
+                .getString(LANGUAGE, "system");
+        String[] choices = {
+                tr("跟随系统", "Follow system"), "中文", "English"
+        };
+        int checked = "zh".equals(choice) ? 1 : "en".equals(choice) ? 2 : 0;
+        dialog().setTitle(tr("应用语言", "App language"))
+                .setSingleChoiceItems(choices, checked, (dialog, which) -> {
+                    String selected = which == 1 ? "zh" : which == 2 ? "en" : "system";
+                    getSharedPreferences(SETTINGS, MODE_PRIVATE).edit()
+                            .putString(LANGUAGE, selected).apply();
+                    dialog.dismiss();
+                    recreate();
+                })
+                .setNegativeButton(tr("取消", "Cancel"), null)
+                .show();
     }
 
     final int dp(int n) {

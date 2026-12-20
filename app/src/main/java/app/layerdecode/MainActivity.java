@@ -60,6 +60,11 @@ public final class MainActivity extends Screen {
         header.addView(symbol(R.drawable.mark, 0), dp(42), dp(42));
         space(header, 12);
         header.addView(label(tr("解码", "Decode"), 25, R.color.ink, true), grow());
+        Button language = button(languageButtonLabel(), 0, false, v -> chooseLanguage());
+        language.setBackground(touch(0, 12, false));
+        language.setContentDescription(tr("切换语言", "Switch language"));
+        pad(language, 5, 6);
+        header.addView(language, WRAP, WRAP);
         ImageButton help = iconButton(R.drawable.ic_help, tr("使用说明", "Help"), v -> showHelp());
         header.addView(help, dp(46), dp(46));
         page.addView(header, MATCH, WRAP);
@@ -253,12 +258,14 @@ public final class MainActivity extends Screen {
                                 + "如果菜单没有这项，可以把选中的文字分享到「解码」，也可以在这里粘贴。\n\n"
                                 + "可以选中一整段话。识别出多段编码时，点某一行查看过程或切换结果。右侧图标只复制这一段，底部按钮按顺序复制全部并返回。\n\n"
                                 + "有多种解法时，点选想要的结果。展开解码过程可复制任意一层。点「指定格式」可对完整选文指定第一层，后续自动识别，最多 12 层。\n\n"
-                                + "解码全程离线，不改写选区，不保存历史。只有点粘贴时才读取剪贴板。",
+                                + "解码全程离线，不改写选区，不保存历史。只有点粘贴时才读取剪贴板。\n\n"
+                                + "点击首页标题旁的语言按钮，可以选择跟随系统、中文或 English。",
                         "In another app, long-press selected text and tap “Decode”. If the menu is full, expand “More”.\n\n"
                                 + "If it is missing, share the selected text to “Decode”, or paste it here.\n\n"
                                 + "You can select a whole paragraph. When several fragments are found, tap a row to inspect its steps or choose a result. The copy icon copies only that row, while the bottom button copies all rows and returns.\n\n"
                                 + "When more than one interpretation is available, choose the one you want. Expand the decoding steps to copy any layer. “Choose format” fixes the first layer for the full selection, then detection continues for up to 12 layers.\n\n"
-                                + "Everything is processed offline. The selection is never rewritten and no history is saved. The clipboard is read only when you tap Paste."))
+                                + "Everything is processed offline. The selection is never rewritten and no history is saved. The clipboard is read only when you tap Paste.\n\n"
+                                + "Use the language button beside the title to choose Follow system, 中文, or English."))
                 .setNeutralButton(tr("找不到菜单？", "Can’t find the menu?"),
                         (d, i) -> showSelectionHelp())
                 .setPositiveButton(tr("知道了", "Got it"), null).show();

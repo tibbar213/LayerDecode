@@ -1,10 +1,12 @@
 # 解码 · LayerDecode
 
-在 Android 上选中一段话，点 **解码**，就能提取其中的编码、逐层解开并复制结果。支持批量处理，安装即用。全程离线，零权限，支持 Android 6.0 及以上。英文系统会自动显示英文界面。
+在 Android 上选中一段话，点 **解码**，就能提取其中的编码、逐层解开并复制结果。支持批量处理，安装即用。全程离线，零权限，支持 Android 6.0 及以上。英文系统会自动显示英文界面，也可以在首页标题旁手动切换语言。
 
 **[English documentation](README.en.md)**
 
-**[下载 APK · 1.3.0](https://github.com/tibbar213/LayerDecode/releases/download/v1.3.0/LayerDecode-1.3.0.apk)** · [批量解码录屏](https://github.com/tibbar213/LayerDecode/releases/download/v1.3.0/LayerDecode-1.3.0-demo.mp4) · [SHA-256 校验文件](https://github.com/tibbar213/LayerDecode/releases/download/v1.3.0/LayerDecode-1.3.0.apk.sha256) · [全部版本](https://github.com/tibbar213/LayerDecode/releases)
+首页标题旁的语言按钮可以选择「跟随系统」「中文」或「English」，选择会保存在本机。
+
+**[下载 APK · 1.4.0](https://github.com/tibbar213/LayerDecode/releases/download/v1.4.0/LayerDecode-1.4.0.apk)** · [批量解码录屏](https://github.com/tibbar213/LayerDecode/releases/download/v1.4.0/LayerDecode-1.4.0-demo.mp4) · [SHA-256 校验文件](https://github.com/tibbar213/LayerDecode/releases/download/v1.4.0/LayerDecode-1.4.0.apk.sha256) · [全部版本](https://github.com/tibbar213/LayerDecode/releases)
 
 <p align="center">
   <img src="docs/images/selection.png" width="30%" alt="在系统选文菜单中选择解码">

@@ -5,13 +5,15 @@ LayerDecode is an offline Android text decoder. Select text in any app, tap
 fragments inside one selection, keep their order, show alternative readings,
 and copy the selected result back without changing the original selection.
 
-[Download LayerDecode 1.3.0](https://github.com/tibbar213/LayerDecode/releases/download/v1.3.0/LayerDecode-1.3.0.apk) ·
-[Release notes](https://github.com/tibbar213/LayerDecode/releases/tag/v1.3.0) ·
-[Demo video](https://github.com/tibbar213/LayerDecode/releases/download/v1.3.0/LayerDecode-1.3.0-demo.mp4) ·
-[SHA-256](https://github.com/tibbar213/LayerDecode/releases/download/v1.3.0/LayerDecode-1.3.0.apk.sha256)
+[Download LayerDecode 1.4.0](https://github.com/tibbar213/LayerDecode/releases/download/v1.4.0/LayerDecode-1.4.0.apk) ·
+[Release notes](https://github.com/tibbar213/LayerDecode/releases/tag/v1.4.0) ·
+[Demo video](https://github.com/tibbar213/LayerDecode/releases/download/v1.4.0/LayerDecode-1.4.0-demo.mp4) ·
+[SHA-256](https://github.com/tibbar213/LayerDecode/releases/download/v1.4.0/LayerDecode-1.4.0.apk.sha256)
 
-The interface follows the system language. English and Simplified Chinese are
-included. The app supports Android 6.0 and later, requests no permissions, and
+The interface follows the system language by default. Use the language button
+beside the title to choose Follow system, 中文, or English. English and
+Simplified Chinese are included. The app supports Android 6.0 and later, requests no permissions, and
+the choice is saved locally for future launches.
 does not use the network, an accessibility service, an overlay, a background
 listener, or a history database.
 
