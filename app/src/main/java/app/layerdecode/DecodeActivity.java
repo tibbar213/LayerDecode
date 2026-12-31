@@ -8,15 +8,18 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.ContextThemeWrapper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import app.layerdecode.core.Decoder;
@@ -32,12 +35,16 @@ import java.util.concurrent.Future;
 public final class DecodeActivity extends Screen {
     static final String LOCAL = "app.layerdecode.LOCAL";
     static final String FORMAT = "app.layerdecode.FORMAT";
+    static final String SHIFT = "app.layerdecode.SHIFT";
     private static final int PAGE_SIZE = 2400;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private Future<?> pending;
     private int generation;
     private String source = "";
     private Decoder.Mode first = Decoder.Mode.AUTO;
+    private int shift;
+    private boolean aiEnabled;
+    private boolean inForeground;
     private LinearLayout sheet;
     private boolean expanded;
     private Selection selection;
@@ -68,13 +75,30 @@ public final class DecodeActivity extends Screen {
         readIntent(getIntent());
         if (state != null) {
             first = Decoder.Mode.valueOf(state.getString("mode", "AUTO"));
+            shift = state.getInt("shift");
             expanded = state.getBoolean("expanded");
             int[] previous = state.getIntArray("selected");
             boolean[] visible = state.getBooleanArray("open");
             if (previous != null) selected = previous;
             if (visible != null) open = visible;
         }
+        aiEnabled = AiStore.enabled(this);
         startDecode();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        inForeground = true;
+        boolean enabled = AiStore.enabled(this);
+        if (aiEnabled != enabled) {
+            aiEnabled = enabled;
+            if (selection != null) display(selection);
+        }
+    }
+
+    @Override protected void onPause() {
+        inForeground = false;
+        super.onPause();
     }
 
     private void readIntent(Intent intent) {
@@ -95,6 +119,7 @@ public final class DecodeActivity extends Screen {
             if (LOCAL.equals(action)) {
                 String requested = intent.getStringExtra(FORMAT);
                 if (requested != null) first = Decoder.Mode.valueOf(requested);
+                if (first == Decoder.Mode.CAESAR) shift = intent.getIntExtra(SHIFT, 0);
             }
         } catch (RuntimeException invalidIntent) {
             first = Decoder.Mode.AUTO;
@@ -105,12 +130,14 @@ public final class DecodeActivity extends Screen {
         int request = ++generation;
         if (pending != null) pending.cancel(true);
         final Decoder.Mode choice = first;
+        final int amount = shift;
+        selection = null;
         sheet.removeAllViews();
         TextView loading = label(tr("正在识别…", "Recognizing…"), 16, R.color.secondary, false);
         pad(loading, 6, 24);
         sheet.addView(loading);
         pending = worker.submit(() -> {
-            Selection result = Selection.analyze(source, choice);
+            Selection result = Selection.analyze(source, choice, amount);
             runOnUiThread(() -> {
                 if (request == generation && !isFinishing() && !isDestroyed()) display(result);
             });
@@ -142,7 +169,7 @@ public final class DecodeActivity extends Screen {
             space(header, 11);
             String info = batch ? count + tr(" 段", " fragments")
                     : alternatives > 1 ? alternatives + tr(" 种", " choices")
-                    : result.steps.size() + tr(" 层", " layers");
+                    : result.steps.size() + tr(" 层", result.steps.size() == 1 ? " layer" : " layers");
             TextView badge = label(info, 12, R.color.accent, true);
             badge.setBackground(rounded(R.color.accent_tint, 10, false));
             pad(badge, 9, 4);
@@ -171,12 +198,14 @@ public final class DecodeActivity extends Screen {
             space(body, 7);
         }
         if (available) {
+            if (model.extracted && aiEnabled) addTools(body, true);
             for (int i = 0; i < count; i++) {
                 if (i > 0) space(body, 10);
                 LinearLayout block = column();
                 body.addView(block, MATCH, WRAP);
                 renderItem(block, i);
             }
+            if (!model.extracted && (!decoded || aiEnabled)) addTools(body, decoded);
         } else {
             warning(body, result.message);
         }
@@ -331,7 +360,7 @@ public final class DecodeActivity extends Screen {
         String heading = decoded ? tr("结果文本", "Result") : tr("原文", "Original");
         if (end < text.length()) heading += tr("预览", " preview");
         bar.addView(label(heading, 13, R.color.accent, true), grow());
-        bar.addView(label(getString(R.string.character_count, text.codePointCount(0, text.length())),
+        bar.addView(label(characterCount(text.codePointCount(0, text.length())),
                 12, R.color.secondary, false));
         card.addView(bar, MATCH, WRAP);
         space(card, 10);
@@ -438,15 +467,140 @@ public final class DecodeActivity extends Screen {
         });
     }
 
+    private void setFormat(Decoder.Mode choice, int amount) {
+        first = choice;
+        shift = amount;
+        expanded = false;
+        selected = new int[0];
+        open = new boolean[0];
+    }
+
+    private void changeFormat(Decoder.Mode choice, int amount) {
+        setFormat(choice, amount);
+        startDecode();
+    }
+
+    private void addTools(LinearLayout body, boolean decoded) {
+        LinearLayout tools = row();
+        if (!decoded) {
+            space(body, 12);
+            tools.addView(button(tr("凯撒密码", "Caesar cipher"), 0, false,
+                    v -> requestShift(this::changeFormat)), grow());
+            space(tools, 10);
+        }
+        String title = !aiEnabled ? tr("AI 设置", "AI settings")
+                : decoded ? tr("AI 识别完整选文", "Ask AI about the full selection") : tr("AI 识别", "Ask AI");
+        Button ai = button(title, R.drawable.ic_ai, false, v -> {
+            AiConfig config = AiStore.config(this);
+            if (config == null || !AiStore.enabled(this)) openAiSettings();
+            else confirmAi(config);
+        });
+        if (decoded) ai.setBackground(touch(0, 12, false));
+        tools.addView(ai, grow());
+        body.addView(tools, MATCH, WRAP);
+    }
+
+    private void openAiSettings() {
+        startActivity(new Intent(this, AiSettingsActivity.class));
+    }
+
+    private void confirmAi(AiConfig config) {
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout panel = column();
+        pad(panel, 22, 12);
+        scroll.addView(panel, MATCH, WRAP);
+        LinearLayout provider = row();
+        provider.addView(label(config.endpoint + "\n" + config.model, 14, R.color.accent, true), grow());
+        AlertDialog confirm = dialog().setTitle(tr("AI 识别格式", "Suggest a format")).setView(scroll)
+                .setNegativeButton(tr("取消", "Cancel"), null)
+                .setPositiveButton(tr("发送特征", "Send features"), null).create();
+        provider.addView(iconButton(R.drawable.ic_tune, tr("AI 设置", "AI settings"), v -> {
+            confirm.dismiss();
+            openAiSettings();
+        }), dp(46), dp(46));
+        panel.addView(provider, MATCH, WRAP);
+        space(panel, 12);
+        panel.addView(label(tr("仅发送整段选文的长度、字符类型等特征，请 AI 建议第一层编码。短文本的特征可能透露内容。服务商可能收费。",
+                "Send length and character types for the full selection to suggest a first format. Features may reveal details of short text. Fees may apply."),
+                15, R.color.ink, false));
+        space(panel, 14);
+        TextView sourceLabel = label(tr("文字来源（可选）", "Source (optional)"), 14, R.color.secondary, true);
+        panel.addView(sourceLabel);
+        FormatHints.Source[] sources = FormatHints.Source.values();
+        String[] names = new String[sources.length];
+        for (int i = 0; i < names.length; i++) names[i] = sources[i].label();
+        ContextThemeWrapper theme = new ContextThemeWrapper(this, light()
+                ? android.R.style.Theme_Material_Light : android.R.style.Theme_Material);
+        Spinner from = new Spinner(theme);
+        from.setId(View.generateViewId());
+        sourceLabel.setLabelFor(from.getId());
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(theme, android.R.layout.simple_spinner_item, names);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        from.setAdapter(adapter);
+        panel.addView(from, MATCH, dp(48));
+        TextView details = label(FormatHints.from(source, sources[0]).features, 13, R.color.secondary, false);
+        details.setTypeface(Typeface.MONOSPACE);
+        details.setVisibility(View.GONE);
+        details.setBackground(rounded(R.color.canvas, 10, false));
+        pad(details, 10, 9);
+        from.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int index, long id) {
+                details.setText(FormatHints.from(source, sources[index]).features);
+            }
+            @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
+        });
+        Button preview = button(tr("查看发送的特征", "Preview features"), 0, false, v -> {
+            boolean show = details.getVisibility() != View.VISIBLE;
+            details.setVisibility(show ? View.VISIBLE : View.GONE);
+            ((Button) v).setText(show ? tr("收起特征", "Hide features") : tr("查看发送的特征", "Preview features"));
+        });
+        preview.setBackground(touch(0, 12, false));
+        panel.addView(preview, MATCH, WRAP);
+        panel.addView(details, MATCH, WRAP);
+        confirm.show();
+        confirm.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            int index = Math.max(0, from.getSelectedItemPosition());
+            confirm.dismiss();
+            aiRequest().recognize(config, FormatHints.from(source, sources[index]), this::previewSuggestion);
+        });
+    }
+
+    private void previewSuggestion(Decoder.Mode mode) {
+        if (mode == null) {
+            dialog().setTitle(tr("没有格式建议", "No format suggestion"))
+                    .setMessage(tr("AI 无法从格式特征判断编码。可以手动指定格式。",
+                            "AI could not determine the encoding from the features. You can choose a format manually."))
+                    .setPositiveButton(tr("知道了", "OK"), null).show();
+            return;
+        }
+        int request = ++generation;
+        pending = worker.submit(() -> {
+            Selection local = Selection.analyze(source, mode);
+            Decoder.Result result = local.items.get(0).choice(0);
+            runOnUiThread(() -> {
+                if (request != generation || isFinishing() || isDestroyed() || !inForeground) return;
+                AlertDialog.Builder prompt = dialog().setTitle(tr("AI 建议 · ", "AI suggests · ") + mode.title());
+                if (result.steps.isEmpty()) {
+                    prompt.setMessage(tr("本机按该格式未得到可读文本，已保留原结果。",
+                            "No readable text in that format. Your result is unchanged."))
+                            .setPositiveButton(tr("知道了", "OK"), null).show();
+                    return;
+                }
+                prompt.setMessage(tr("本地解码预览\n\n", "Local decoding preview\n\n")
+                                + visible(result.output(), previewEnd(result.output(), 320, 6)))
+                        .setNegativeButton(tr("取消", "Cancel"), null)
+                        .setPositiveButton(tr("采用结果", "Use result"), (d, i) -> {
+                            setFormat(mode, 0);
+                            display(local);
+                        }).show();
+            });
+        });
+    }
+
     private LinearLayout actions(boolean decoded, boolean batch) {
         LinearLayout bar = row();
-        Button adjust = button(tr("指定格式", "Choose format"), 0, false, v -> chooseMode(first, choice -> {
-            first = choice;
-            expanded = false;
-            selected = new int[0];
-            open = new boolean[0];
-            startDecode();
-        }));
+        Button adjust = button(tr("指定格式", "Choose format"), 0, false,
+                v -> chooseMode(first, this::changeFormat));
         adjust.setMinimumHeight(dp(54));
         adjust.setMinHeight(dp(54));
         pad(adjust, 13, 10);
@@ -535,6 +689,7 @@ public final class DecodeActivity extends Screen {
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putString("mode", first.name());
+        out.putInt("shift", shift);
         out.putBoolean("expanded", expanded);
         out.putIntArray("selected", selected);
         out.putBooleanArray("open", open);

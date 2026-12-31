@@ -22,14 +22,15 @@ public final class Decoder {
     }
 
     public enum Mode {
-        AUTO("自动识别", "Auto detect"), BASE64("Base64 / URL-safe", "Base64 / URL-safe"),
+        AUTO("自动识别", "Auto detect"), CAESAR("凯撒密码 · 已知位移", "Caesar · known shift"),
+        BASE64("Base64 / URL-safe", "Base64 / URL-safe"),
         HEX("Hex 十六进制", "Hex"), URL("URL 百分号", "URL percent-encoding"),
         FORM("表单 URL（+ 为空格）", "Form URL (+ as space)"),
         UNICODE("Unicode / 转义", "Unicode / escapes"), HTML("HTML 实体", "HTML entities"),
         BASE32("Base32", "Base32"), BINARY("二进制", "Binary"), DECIMAL("十进制字节", "Decimal bytes"),
         OCTAL("八进制字节", "Octal bytes"), BASE58("Base58", "Base58"), ASCII85("Ascii85", "Ascii85"),
         QUOTED_PRINTABLE("Quoted-Printable", "Quoted-Printable"), MIME("邮件标题", "MIME header"),
-        DATA_URI("Data URI", "Data URI");
+        DATA_URI("Data URI", "Data URI"), MORSE("摩尔斯电码", "Morse code");
 
         private final String chinese, english;
 
@@ -107,6 +108,10 @@ public final class Decoder {
 
     /** A manual choice fixes the first transform only. All subsequent steps use detection. */
     public static Result decode(String source, Mode first) {
+        return decode(source, first, 0);
+    }
+
+    static Result decode(String source, Mode first, int shift) {
         List<Step> steps = new ArrayList<>();
         if (source == null || source.trim().isEmpty()) {
             return new Result("", steps, text("没有收到文字，请重新选择或粘贴文本。",
@@ -116,6 +121,10 @@ public final class Decoder {
             return new Result("", steps, text("文本过长，请分段选择，每段最多 65,536 个字符。",
                     "The text is too long. Select it in sections of at most 65,536 characters."));
         }
+        if (first == Mode.CAESAR && (shift < 1 || shift > 25)) {
+            return new Result(source, steps, text("请输入已知的位移量（1–25）。",
+                    "Enter the known shift (1–25)."));
+        }
         String value = source;
         int total = value.length();
         for (;;) {
@@ -123,7 +132,8 @@ public final class Decoder {
                     text("解码已停止。", "Decoding stopped."), true);
             Step step;
             try {
-                step = next(value, steps.isEmpty() ? first : Mode.AUTO);
+                step = steps.isEmpty() && first == Mode.CAESAR
+                        ? undoShift(value, shift) : next(value, steps.isEmpty() ? first : Mode.AUTO);
             } catch (DecodeLimit e) {
                 return new Result(source, steps, e.getMessage(), true);
             }
@@ -138,13 +148,32 @@ public final class Decoder {
         }
         String message = "";
         if (steps.isEmpty()) {
-            message = first == Mode.AUTO
+            message = first == Mode.CAESAR
+                    ? text("原文中没有可移位的英文字母。", "No English letters to shift.")
+                    : first == Mode.AUTO
                     ? text("没有识别出可解码的文本。可手动指定格式，或检查选区是否完整。",
                             "No decodable text was recognized. Choose a format or check that the selection is complete.")
                     : text("按所选格式未得到可读文本，请检查原文或换一种格式。",
                             "The selected format produced no readable text. Check the source or choose another format.");
         }
         return new Result(source, steps, message);
+    }
+
+    // Manual only. The supplied encryption shift applies once to ASCII letters.
+    private static Step undoShift(String value, int shift) {
+        char[] letters = value.toCharArray();
+        boolean changed = false;
+        for (int i = 0; i < letters.length; i++) {
+            char c = letters[i];
+            int base;
+            if (c >= 'A' && c <= 'Z') base = 'A';
+            else if (c >= 'a' && c <= 'z') base = 'a';
+            else continue;
+            letters[i] = (char) (base + (c - base + 26 - shift) % 26);
+            changed = true;
+        }
+        return changed ? new Step(text("凯撒密码", "Caesar"), new String(letters),
+                text("位移 ", "shift ") + shift, Mode.CAESAR) : null;
     }
 
     private static Step next(String value, Mode first) {
@@ -160,6 +189,7 @@ public final class Decoder {
                 case URL: case FORM: step = Escapes.percent(value, mode == Mode.FORM); break;
                 case HTML: step = Escapes.entities(value); break;
                 case QUOTED_PRINTABLE: step = Escapes.quotedPrintable(value, auto); break;
+                case MORSE: step = Morse.read(trimmed); break;
                 default: step = Packed.read(mode, trimmed, auto);
             }
             if (step != null && !value.equals(step.text) && TextBytes.readable(step.text)) {

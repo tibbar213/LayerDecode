@@ -1,12 +1,12 @@
 # 解码 · LayerDecode
 
-在 Android 上选中一段话，点 **解码**，就能提取其中的编码、逐层解开并复制结果。支持批量处理，安装即用。全程离线，零权限，支持 Android 6.0 及以上。英文系统会自动显示英文界面，也可以在首页标题旁手动切换语言。
+在 Android 上选中一段话，点 **解码**，就能提取其中的编码、逐层解开并复制结果。支持批量处理，安装即用。解码在本机完成，**AI 辅助识别默认关闭**。支持 Android 6.0 及以上。
 
 **[English documentation](README.en.md)**
 
 首页标题旁的语言按钮可以选择「跟随系统」「中文」或「English」，选择会保存在本机。
 
-**[下载 APK · 1.4.0](https://github.com/tibbar213/LayerDecode/releases/download/v1.4.0/LayerDecode-1.4.0.apk)** · [批量解码录屏](https://github.com/tibbar213/LayerDecode/releases/download/v1.4.0/LayerDecode-1.4.0-demo.mp4) · [SHA-256 校验文件](https://github.com/tibbar213/LayerDecode/releases/download/v1.4.0/LayerDecode-1.4.0.apk.sha256) · [全部版本](https://github.com/tibbar213/LayerDecode/releases)
+**[下载 APK · 1.5.0](https://github.com/tibbar213/LayerDecode/releases/download/v1.5.0/LayerDecode-1.5.0.apk)** · [操作录屏](https://github.com/tibbar213/LayerDecode/releases/download/v1.5.0/LayerDecode-1.5.0-demo.mp4) · [SHA-256 校验文件](https://github.com/tibbar213/LayerDecode/releases/download/v1.5.0/LayerDecode-1.5.0.apk.sha256) · [全部版本](https://github.com/tibbar213/LayerDecode/releases)
 
 <p align="center">
   <img src="docs/images/selection.png" width="30%" alt="在系统选文菜单中选择解码">
@@ -14,7 +14,7 @@
   <img src="docs/images/choices.png" width="30%" alt="在 QQ 和 A 两个结果中选择">
 </p>
 
-An offline, permission-free Android text decoder. Select or share text to **Decode** to find encoded fragments, review alternative results and copy one layer or the entire batch. The app follows the system language and includes English and Simplified Chinese.
+LayerDecode decodes text locally on Android. Select or share text to **Decode** to find encoded fragments, review alternatives and copy a layer or the entire batch. The optional AI format assistant is off by default.
 
 ## 用法
 
@@ -37,6 +37,28 @@ JUU4JTkzJTlEJUU3JTg5JTk5
 
 短文本和纯数字有时还可以再解一层。比如 `UVE=` 默认保留 `QQ`，`NDg2OQ==` 默认保留 `4869`，需要时可分别切换到 `A` 和 `Hi`。同一组字节也可能有不同读法，例如 `41 42` 可在十六进制的 `AB` 和十进制的 `)*` 之间选择。
 
+### 凯撒密码和摩尔斯电码
+
+选中 `Khoor, Zruog!`，点「解码」→「凯撒密码」，输入这段示例已知的右移量 `3`，即可得到 `Hello, World!`。也可以从「指定格式」或首页的「自动识别」进入。接受 1–25 的已知位移，仅处理 A–Z 和 a–z。比如 `VJn=` 的已知位移也是 `3`，还原为 `SGk=` 后会继续按 Base64 解码为 `Hi`。[查看两层解码过程](docs/images/caesar.png)
+
+选中 `... --- ... / .---- ..--- ...--`，指定「摩尔斯电码」，结果是 `SOS 123`。字符之间用空格，单词之间用斜杠或换行。为避免误判普通标点，此格式需手动选择或由 AI 建议。
+
+### 可选的 AI 辅助识别
+
+1. 打开首页「AI 辅助识别」，打开开关，选择 **Chat Completions** 或 **Responses API**。填写可信服务的 HTTPS 地址、模型名和自己的 API Key。免密服务可以留空。地址可用 `https://api.example.com/v1` 这样的基础地址，也可粘贴完整接口路径。只填域名时默认使用 `/v1`。
+2. 点「保存」。保存不会联网。可选的「测试连接」会在确认后用固定示例的格式特征发出一次真实请求，服务商可能收费。修改基础地址后需重新输入密钥，或先「清除 AI 配置」。
+3. 例如选中 `Hello+World`，点「解码」→「AI 识别」，来源选「网页表单」。可以先「查看发送的特征」，再决定是否发送。已经有本地结果时，可点「AI 识别完整选文」。每次只分析完整选文的第一层。
+4. 如果模型建议「表单 URL」，应用会在本机预览 `Hello World`。点「采用结果」后可查看过程并复制。取消、服务异常或本机无法解码时保留原结果。此例也能直接在「指定格式」中选「表单 URL」，无需联网。
+
+AI 仅能从受支持的文本编码中建议一种格式。它可能判断错误或不给出建议。应用不会把模型返回的自由文本当作解码结果，也不会自动推测密码或密钥。
+
+<p align="center">
+  <img src="docs/images/ai-features.png" width="30%" alt="发送前核对服务地址、来源和格式特征">
+  <img src="docs/images/ai-preview.png" width="30%" alt="本机预览表单 URL 解码结果">
+</p>
+
+截图和录屏中的 AI 流程使用本地 HTTPS 模拟服务，演示从建议到预览的操作。实际效果取决于配置的模型。兼容服务应支持 [Chat Completions 或 Responses](https://developers.openai.com/api/docs/guides/migrate-to-responses) 的非流式 JSON 请求。应用会传入 `store: false`，分别使用 `max_completion_tokens` 或 `max_output_tokens`。如果服务拒绝这些参数，应用会显示错误，不会自动重试。
+
 ### GitHub App 或其他应用里没有「解码」？
 
 选中文字后点**选区菜单的「分享」→「解码」**。在 GitHub 里，页面右上角的分享通常会发出仓库网址。只有「复制」时，打开「解码」，点「粘贴」→「开始解码」。
@@ -58,11 +80,17 @@ Android 的[选文菜单](https://developer.android.com/reference/android/conten
 
 自动模式会尝试识别句子、链接参数和多行文本里的编码片段。每段最多给出 3 种不同结果。普通单词、短编号、折行和连续多段编码有时很难区分。可以点「查看选文」核对，或用「指定格式」按**完整选文**重新解码。手动指定只固定第一层，后续继续自动识别。再次打开格式列表，可点底部的「恢复自动识别」。URL 默认保留加号，网页表单的加号代表空格时可选「表单 URL」。
 
-每次最多输入 65,536 个 UTF-16 代码单元，每批最多展示 32 段，每段最多 12 层，单次解压输出上限为 128 KiB。触及批量上限时会提示分段选择，复制全部只包含已列出的结果。来源应用也可能截断特别长的选区。无法得到可读文本时会显示原文和提示。应用只处理文本编码，不执行脚本、打开解码得到的网址、读取文件或尝试解密。
+每次最多输入 65,536 个 UTF-16 代码单元，每批最多展示 32 段，每段最多 12 层，单次解压输出上限为 128 KiB。触及批量上限时会提示分段选择，复制全部只包含已列出的结果。来源应用也可能截断特别长的选区。无法得到可读文本时会显示原文和提示。应用不执行脚本、打开解码得到的网址或读取选文指向的文件。
 
 ## 隐私
 
-发布版没有声明任何 Android 权限，没有联网、无障碍服务、悬浮窗、后台监听或历史数据库。结果弹窗是由用户操作启动的普通 Activity。它以取消状态返回，避免系统替换可编辑选区。只在用户点粘贴时主动读取剪贴板，点复制才写入。复制按钮会在支持的系统上标记内容为敏感，减少剪贴板预览泄露。系统、输入法和其他应用仍按各自的剪贴板规则处理复制内容。
+从 1.5.0 起只有一个 APK，仅声明 Android 的 [INTERNET 普通权限](https://developer.android.com/develop/connectivity/network-ops/connecting)，无需运行时授权。新装和从 1.4.0 升级时 AI 均默认关闭。常规解码不联网，没有无障碍服务、悬浮窗、后台监听、分析 SDK 或历史数据库。
+
+**发送范围**　仅在确认「发送特征」或「发送测试」后才请求配置的服务。请求包括模型名、固定的格式识别指令、选定的来源类别及长度、分组、字符类型、转义和填充标记等特征。选文和解码结果不会作为请求内容发送。短文本的特征仍可能透露部分内容。服务商可看到你的 IP 地址和提供给它的认证信息，可能记录请求并计费。请勿对敏感文本使用 AI。取消无法撤回已经发出的数据。
+
+**密钥与设置**　仅接受 HTTPS 地址，不跟随重定向。API Key 经 [Android Keystore](https://developer.android.com/privacy-and-security/keystore) 管理的密钥加密后保存在本机。地址和模型名保存在应用私有设置中，请勿在这两处填写密钥。关闭开关并保存会保留已有配置，点「清除 AI 配置」可以删除。普通解码无需账号或密钥。
+
+**选文与剪贴板**　结果弹窗是由用户操作启动的普通 Activity。它以取消状态返回，避免系统替换可编辑选区。只在用户点粘贴时主动读取剪贴板，点复制才写入。复制按钮会在支持的系统上标记内容为敏感，减少剪贴板预览泄露。系统、输入法和其他应用仍按各自的剪贴板规则处理复制内容。
 
 「找不到？」里的兼容操作完全可选。系统选择器只把你选定的应用返回给「解码」。打开目标应用时，对方可获知「解码」的应用标识。GitHub 按钮还会传入本项目的公开网址。两个按钮都不会发送输入框、剪贴板或解码结果，也不保存应用列表。打开外部应用后，它可能自行联网。
 
@@ -92,7 +120,7 @@ Android 的[选文菜单](https://developer.android.com/reference/android/conten
 
 ## 验证
 
-核心测试位于 `app/src/test`，覆盖混排提取、批量顺序、候选切换、折行、多层组合、中英文、表情、错误输入、解压边界、普通文字误判和随机往返。HTML 实体表已随源码提供，只有重新生成时才需要运行 `python tools/entities.py`。
+核心测试位于 `app/src/test`，覆盖混排提取、批量顺序、候选切换、折行、多层组合、中英文、表情、错误输入、解压边界、普通文字误判、随机往返、已知位移、摩尔斯电码、服务地址校验、格式特征和两套 API 的请求与响应。单元测试不会联网调用模型。HTML 实体表已随源码提供，只有重新生成时才需要运行 `python tools/entities.py`。
 
 可选的独立测试应用在 `qa/selection-host`，不包含在交付 APK 内。需要复测跨应用行为时，先在测试设备安装「解码」，再运行以下命令安装测试应用。
 

@@ -48,8 +48,12 @@ public final class Selection {
     }
 
     public static Selection analyze(String source, Mode first) {
+        return analyze(source, first, 0);
+    }
+
+    public static Selection analyze(String source, Mode first, int shift) {
         boolean automatic = first == null || first == Mode.AUTO;
-        Result full = Decoder.decode(source, first);
+        Result full = Decoder.decode(source, first, shift);
         if (automatic && !full.input.isEmpty() && !Thread.currentThread().isInterrupted()
                 && !full.stopped && !isStream(full)) {
             Scan scan = new Scan(full.input);

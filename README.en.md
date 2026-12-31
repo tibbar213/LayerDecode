@@ -1,21 +1,19 @@
 # LayerDecode
 
-LayerDecode is an offline Android text decoder. Select text in any app, tap
+LayerDecode decodes text locally on Android. Select text in an app, tap
 **Decode**, and inspect or copy the result. It can find several encoded
 fragments inside one selection, keep their order, show alternative readings,
-and copy the selected result back without changing the original selection.
+and copy the selected result without changing the original selection.
+The optional **AI format assistant is off by default**.
 
-[Download LayerDecode 1.4.0](https://github.com/tibbar213/LayerDecode/releases/download/v1.4.0/LayerDecode-1.4.0.apk) ·
-[Release notes](https://github.com/tibbar213/LayerDecode/releases/tag/v1.4.0) ·
-[Demo video](https://github.com/tibbar213/LayerDecode/releases/download/v1.4.0/LayerDecode-1.4.0-demo.mp4) ·
-[SHA-256](https://github.com/tibbar213/LayerDecode/releases/download/v1.4.0/LayerDecode-1.4.0.apk.sha256)
+[Download LayerDecode 1.5.0](https://github.com/tibbar213/LayerDecode/releases/download/v1.5.0/LayerDecode-1.5.0.apk) ·
+[Release notes](https://github.com/tibbar213/LayerDecode/releases/tag/v1.5.0) ·
+[Demo video](https://github.com/tibbar213/LayerDecode/releases/download/v1.5.0/LayerDecode-1.5.0-demo.mp4) ·
+[SHA-256](https://github.com/tibbar213/LayerDecode/releases/download/v1.5.0/LayerDecode-1.5.0.apk.sha256)
 
 The interface follows the system language by default. Use the language button
-beside the title to choose Follow system, 中文, or English. English and
-Simplified Chinese are included. The app supports Android 6.0 and later, requests no permissions, and
-the choice is saved locally for future launches.
-does not use the network, an accessibility service, an overlay, a background
-listener, or a history database.
+beside the title to choose Follow system, 中文, or English. The choice is saved
+locally. Supports Android 6.0 and later.
 
 <p align="center">
   <img src="docs/images/home-en.png" width="30%" alt="LayerDecode home screen in English">
@@ -36,7 +34,7 @@ listener, or a history database.
    batch keeps the original order, and **Copy all and return** joins the
    selected results with newlines.
 
-Try this complete selection:
+Try selecting this entire line.
 
 ~~~text
 Greeting: 5L2g5aW9, device: JUU4JTkzJTlEJUU3JTg5JTk5. Short form: UVE=
@@ -45,6 +43,74 @@ Greeting: 5L2g5aW9, device: JUU4JTkzJTlEJUU3JTg5JTk5. Short form: UVE=
 The expected results are 你好, 蓝牙, and QQ. The third fragment also has A as
 an alternative. UVE= intentionally stops at QQ by default to avoid decoding
 meaningful short labels too aggressively.
+
+## Caesar with a known shift and Morse code
+
+Select `Khoor, Zruog!`, tap **Decode → Caesar cipher** and enter the known
+right shift of **3** for this example. The result is `Hello, World!`. You
+can also use **Choose format** or the format picker on the home screen.
+Enter a shift from 1 to 25. Only A–Z and a–z change. With a known shift of
+3, `VJn=` becomes `SGk=` and the next layer decodes as Base64 to `Hi`.
+[See both decoding steps](docs/images/caesar.png).
+
+Choose **Morse code** for `... --- ... / .---- ..--- ...--` to get
+`SOS 123`. Use spaces between characters and a slash or newline between
+words. To avoid misreading punctuation, Morse requires a manual choice or
+an AI suggestion.
+
+## Optional AI format assistant
+
+1. Open **AI format assistant**, enable it and choose **Chat Completions**
+   or **Responses API**. Enter a trusted HTTPS base URL such as
+   `https://api.example.com/v1` or a complete endpoint, the model ID and your
+   API key. A bare host defaults to `/v1`. Leave the key blank for a keyless
+   service. Changing the base URL requires entering a new key or clearing
+   the existing configuration first.
+2. Tap **Save**. Saving makes no network request. **Test connection** sends
+   one fixed example's features after confirmation. Provider fees may apply.
+3. Select `Hello+World`, tap **Decode → Ask AI** and choose **Web form**.
+   Tap **Preview features** to review the data before deciding whether to
+   send it. If the app already found a result, use **Ask AI about the full
+   selection**. Each request covers the entire original selection.
+4. If the model suggests **Form URL**, the app previews `Hello World`
+   locally. Tap **Use result** to inspect the steps or copy the output.
+   Canceling, a failed request or an unreadable result leaves your previous
+   choice intact. You can also select **Form URL** directly without AI.
+
+The model can suggest one supported text encoding for the first layer. It can
+be wrong or return no suggestion. The app never treats arbitrary model output
+as decoded text or tries to guess keys.
+
+The AI flow in the [feature preview](docs/images/ai-features.png),
+[local result preview](docs/images/ai-preview.png) and demo video uses a local
+HTTPS mock service. Actual recommendations depend on your model. Your service
+should accept the non-streaming JSON form of
+[Chat Completions or Responses](https://developers.openai.com/api/docs/guides/migrate-to-responses)
+with `store: false` and either `max_completion_tokens` or `max_output_tokens`,
+respectively. An incompatible service produces an error without automatic retry.
+
+## Privacy
+
+Version 1.5.0 ships as one APK. It declares only the
+[INTERNET permission](https://developer.android.com/develop/connectivity/network-ops/connecting).
+No runtime permission prompt is needed. AI is off on new installations and
+upgrades from 1.4.0. Local decoding works without an account or network.
+There is no accessibility service, overlay, background listener, analytics
+SDK or history database. The app reads the clipboard only when you tap Paste.
+
+Each AI request needs confirmation. Your provider receives the model ID,
+fixed instructions, selected source category and structural features such
+as length, character classes, grouping and padding. The selected text and
+decoded results stay on the device. Features can reveal information about
+short inputs. Avoid using AI for sensitive data. The provider sees your IP
+address and any API key you supply, and may log or bill requests. Canceling
+cannot recall data already sent.
+
+Only HTTPS endpoints are accepted and redirects are blocked. A key managed by
+[Android Keystore](https://developer.android.com/privacy-and-security/keystore)
+encrypts the saved API key. The address and model ID are stored in private
+app preferences, so keep secrets out of those fields. Turning AI off and
+saving keeps existing settings. **Clear AI settings** removes them.
 
 ## Supported formats
 
@@ -73,6 +139,10 @@ and Android Gradle Plugin 9.5.3.
 ~~~sh
 ./gradlew :app:test :app:lintDebug :app:assembleDebug :app:assembleRelease
 ~~~
+
+The unit tests cover the decoder, known shifts, Morse, endpoint validation,
+feature extraction and both API protocols without calling a model. The
+Android app uses platform APIs only. The JSON dependency is for JVM tests.
 
 The optional qa/selection-host module exercises real selection, sharing,
 copy-and-return, large text, and batch flows. The release APK is signed by the

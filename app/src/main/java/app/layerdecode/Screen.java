@@ -13,6 +13,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
 import android.os.PersistableBundle;
+import android.text.InputType;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
@@ -20,7 +21,10 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -36,6 +40,7 @@ abstract class Screen extends Activity {
     static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
     private static final String SETTINGS = "layerdecode.settings";
     private static final String LANGUAGE = "language";
+    private AiRequest request;
 
     @Override protected void onCreate(android.os.Bundle state) {
         super.onCreate(state);
@@ -53,6 +58,10 @@ abstract class Screen extends Activity {
 
     final String tr(String chinese, String english) {
         return Decoder.text(chinese, english);
+    }
+
+    final String characterCount(int count) {
+        return count + tr(" 字符", count == 1 ? " char" : " chars");
     }
 
     final String languageButtonLabel() {
@@ -204,20 +213,71 @@ abstract class Screen extends Activity {
         AlertDialog.Builder formats = dialog().setTitle(tr("选择第一层的解码方式", "Choose the first decoding format"))
                 .setSingleChoiceItems(titles, current.ordinal(), (d, i) -> {
                     d.dismiss();
-                    change.select(modes[i]);
+                    if (modes[i] == Decoder.Mode.CAESAR) requestShift(change);
+                    else change.select(modes[i], 0);
                 }).setNegativeButton(tr("取消", "Cancel"), null);
         // The system list scrolls to the checked format. Keep automatic detection in reach.
         if (current != Decoder.Mode.AUTO) {
             formats.setNeutralButton(tr("恢复自动识别", "Restore auto detect"),
-                    (d, i) -> change.select(Decoder.Mode.AUTO));
+                    (d, i) -> change.select(Decoder.Mode.AUTO, 0));
         }
         formats.show();
     }
 
-    interface ModeChange { void select(Decoder.Mode mode); }
+    interface ModeChange { void select(Decoder.Mode mode, int shift); }
+
+    final void requestShift(ModeChange change) {
+        LinearLayout body = column();
+        pad(body, 24, 12);
+        body.addView(label(tr("输入加密时向右移动的位数。仅处理 A–Z 和 a–z，其他字符保持原样。",
+                "Enter the right shift used to encode the text. Only A–Z and a–z are shifted."),
+                15, R.color.secondary, false));
+        space(body, 10);
+        EditText input = new EditText(this);
+        input.setHint(tr("位移量（1–25）", "Shift (1–25)"));
+        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        input.setSaveEnabled(false);
+        input.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        body.addView(input, MATCH, WRAP);
+        AlertDialog prompt = dialog().setTitle(tr("凯撒密码", "Caesar cipher")).setView(body)
+                .setNegativeButton(tr("取消", "Cancel"), null)
+                .setPositiveButton(tr("确定", "OK"), null).show();
+        Button accept = prompt.getButton(AlertDialog.BUTTON_POSITIVE);
+        accept.setOnClickListener(v -> {
+            int shift = 0;
+            try {
+                shift = Integer.parseInt(input.getText().toString());
+            } catch (NumberFormatException ignored) {}
+            if (shift < 1 || shift > 25) {
+                input.setError(tr("请输入 1–25 的整数", "Enter a number from 1 to 25"));
+                return;
+            }
+            prompt.dismiss();
+            change.select(Decoder.Mode.CAESAR, shift);
+        });
+        input.setOnEditorActionListener((v, action, event) ->
+                action == EditorInfo.IME_ACTION_DONE && accept.performClick());
+        input.requestFocus();
+        input.post(() -> getSystemService(InputMethodManager.class)
+                .showSoftInput(input, InputMethodManager.SHOW_IMPLICIT));
+    }
 
     final AlertDialog.Builder dialog() {
         return new AlertDialog.Builder(this, light() ? R.style.LightDialog : R.style.DarkDialog);
+    }
+
+    final AiRequest aiRequest() {
+        if (request != null) request.cancel();
+        request = new AiRequest(this);
+        return request;
+    }
+
+    @Override protected void onStop() {
+        if (request != null) {
+            request.cancel();
+            request = null;
+        }
+        super.onStop();
     }
 
     final void notifyUser(String notice) { Toast.makeText(this, notice, Toast.LENGTH_SHORT).show(); }

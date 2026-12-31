@@ -38,11 +38,16 @@ public final class MainActivity extends Screen {
     private static final String REPOSITORY = "https://github.com/tibbar213/LayerDecode";
     private EditText input;
     private TextView modeName;
+    private TextView aiStatus;
     private Decoder.Mode mode = Decoder.Mode.AUTO;
+    private int shift;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        if (state != null) mode = Decoder.Mode.valueOf(state.getString("mode", "AUTO"));
+        if (state != null) {
+            mode = Decoder.Mode.valueOf(state.getString("mode", "AUTO"));
+            shift = state.getInt("shift");
+        }
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.canvas));
         ScrollView scroll = new ScrollView(this);
@@ -83,7 +88,20 @@ public final class MainActivity extends Screen {
         space(page, 14);
         Button go = button(tr("开始解码", "Decode"), 0, true, v -> run(input.getText().toString(), mode));
         page.addView(go, MATCH, WRAP);
-        space(page, 27);
+        space(page, 10);
+        LinearLayout ai = row();
+        ai.setBackground(touch(R.color.surface, 16, true));
+        pad(ai, 15, 15);
+        ai.addView(symbol(R.drawable.ic_ai, R.color.accent), dp(22), dp(22));
+        space(ai, 10);
+        ai.addView(label(tr("AI 辅助识别", "AI format assistant"), 15, R.color.ink, true), grow());
+        aiStatus = label("", 14, R.color.secondary, false);
+        ai.addView(aiStatus);
+        space(ai, 8);
+        ai.addView(symbol(R.drawable.ic_right, R.color.secondary), dp(18), dp(18));
+        ai.setOnClickListener(v -> startActivity(new Intent(this, AiSettingsActivity.class)));
+        page.addView(ai, MATCH, WRAP);
+        space(page, 21);
         LinearLayout heading = row();
         heading.addView(label(tr("试试示例", "Try an example"), 18, R.color.ink, true), grow());
         heading.addView(label(tr("点按查看结果", "Tap to see the result"), 13, R.color.secondary, false));
@@ -105,13 +123,24 @@ public final class MainActivity extends Screen {
         privacy.setGravity(Gravity.CENTER);
         privacy.addView(symbol(R.drawable.ic_shield, R.color.secondary), dp(16), dp(16));
         space(privacy, 6);
-        privacy.addView(label(tr("本机离线处理，不保存历史",
-                "Processed offline on this device. No history is saved."), 13, R.color.secondary, false));
+        privacy.addView(label(tr("本地解码，不保存历史。AI 仅在确认后联网。",
+                "Local decoding, no history. AI connects only on confirmation."), 13, R.color.secondary, false));
         page.addView(privacy, MATCH, WRAP);
         setContentView(root);
         fitWindow(root, null);
         Object retained = getLastNonConfigurationInstance();
         if (retained instanceof String) setInput((String) retained);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        boolean enabled = AiStore.enabled(this);
+        aiStatus.setText(enabled ? tr("已开启", "On") : tr("已关闭", "Off"));
+        aiStatus.setTextColor(getColor(enabled ? R.color.accent : R.color.secondary));
+    }
+
+    private String modeTitle() {
+        return mode == Decoder.Mode.CAESAR ? tr("凯撒密码 · 位移 ", "Caesar · shift ") + shift : mode.title();
     }
 
     private View editor() {
@@ -166,17 +195,18 @@ public final class MainActivity extends Screen {
         picker.setMinimumHeight(dp(46));
         picker.addView(symbol(R.drawable.ic_tune, R.color.accent), dp(19), dp(19));
         space(picker, 8);
-        modeName = label(mode.title(), 14, R.color.accent, true);
+        modeName = label(modeTitle(), 14, R.color.accent, true);
         modeName.setMaxLines(2);
         picker.addView(modeName, WRAP, WRAP);
         space(picker, 5);
         picker.addView(symbol(R.drawable.ic_down, R.color.accent), dp(16), dp(16));
-        picker.setOnClickListener(v -> chooseMode(mode, choice -> {
+        picker.setOnClickListener(v -> chooseMode(mode, (choice, amount) -> {
             mode = choice;
-            modeName.setText(mode.title());
+            shift = amount;
+            modeName.setText(modeTitle());
         }));
         controls.addView(picker, grow());
-        TextView count = label(getString(R.string.character_count, 0), 13, R.color.secondary, false);
+        TextView count = label(characterCount(0), 13, R.color.secondary, false);
         pad(count, 5, 0);
         controls.addView(count, WRAP, WRAP);
         card.addView(controls, MATCH, WRAP);
@@ -184,7 +214,7 @@ public final class MainActivity extends Screen {
             @Override public void beforeTextChanged(CharSequence s, int start, int n, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int n) {
                 clear.setVisibility(s.length() == 0 ? View.GONE : View.VISIBLE);
-                count.setText(getString(R.string.character_count, Character.codePointCount(s, 0, s.length())));
+                count.setText(characterCount(Character.codePointCount(s, 0, s.length())));
             }
             @Override public void afterTextChanged(Editable s) {}
         });
@@ -247,8 +277,10 @@ public final class MainActivity extends Screen {
             return;
         }
         keyboard.hideSoftInputFromWindow(input.getWindowToken(), 0);
-        startActivity(new Intent(this, DecodeActivity.class).setAction(DecodeActivity.LOCAL)
-                .putExtra(Intent.EXTRA_TEXT, text).putExtra(DecodeActivity.FORMAT, first.name()));
+        Intent intent = new Intent(this, DecodeActivity.class).setAction(DecodeActivity.LOCAL)
+                .putExtra(Intent.EXTRA_TEXT, text).putExtra(DecodeActivity.FORMAT, first.name());
+        if (first == Decoder.Mode.CAESAR) intent.putExtra(DecodeActivity.SHIFT, shift);
+        startActivity(intent);
     }
 
     private void showHelp() {
@@ -258,13 +290,15 @@ public final class MainActivity extends Screen {
                                 + "如果菜单没有这项，可以把选中的文字分享到「解码」，也可以在这里粘贴。\n\n"
                                 + "可以选中一整段话。识别出多段编码时，点某一行查看过程或切换结果。右侧图标只复制这一段，底部按钮按顺序复制全部并返回。\n\n"
                                 + "有多种解法时，点选想要的结果。展开解码过程可复制任意一层。点「指定格式」可对完整选文指定第一层，后续自动识别，最多 12 层。\n\n"
-                                + "解码全程离线，不改写选区，不保存历史。只有点粘贴时才读取剪贴板。\n\n"
+                                + "凯撒密码需要在「指定格式」中输入已知位移量。解码在本机完成，不改写选区，不保存历史。只有点粘贴时才读取剪贴板。\n\n"
+                                + "AI 辅助识别默认关闭。启用后，每次确认才向你的接口发送格式特征，原文和结果保留在本机。\n\n"
                                 + "点击首页标题旁的语言按钮，可以选择跟随系统、中文或 English。",
                         "In another app, long-press selected text and tap “Decode”. If the menu is full, expand “More”.\n\n"
                                 + "If it is missing, share the selected text to “Decode”, or paste it here.\n\n"
                                 + "You can select a whole paragraph. When several fragments are found, tap a row to inspect its steps or choose a result. The copy icon copies only that row, while the bottom button copies all rows and returns.\n\n"
                                 + "When more than one interpretation is available, choose the one you want. Expand the decoding steps to copy any layer. “Choose format” fixes the first layer for the full selection, then detection continues for up to 12 layers.\n\n"
-                                + "Everything is processed offline. The selection is never rewritten and no history is saved. The clipboard is read only when you tap Paste.\n\n"
+                                + "For Caesar, enter the known shift under “Choose format”. Decoding stays local, never rewrites the selection and saves no history. The clipboard is read only when you tap Paste.\n\n"
+                                + "AI is off by default. Once enabled, it sends format features to your provider only after you confirm each request. Text and results stay on this device.\n\n"
                                 + "Use the language button beside the title to choose Follow system, 中文, or English."))
                 .setNeutralButton(tr("找不到菜单？", "Can’t find the menu?"),
                         (d, i) -> showSelectionHelp())
@@ -363,5 +397,6 @@ public final class MainActivity extends Screen {
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putString("mode", mode.name());
+        out.putInt("shift", shift);
     }
 }

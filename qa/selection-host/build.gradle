@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'sample.selectionhost'
+    namespace = 'sample.selectionhost'
     compileSdk = 37
     defaultConfig {
         applicationId 'sample.selectionhost'
