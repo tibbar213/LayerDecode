@@ -6,10 +6,10 @@ fragments inside one selection, keep their order, show alternative readings,
 and copy the selected result without changing the original selection.
 The optional **AI format assistant is off by default**.
 
-[Download LayerDecode 1.5.0](https://github.com/tibbar213/LayerDecode/releases/download/v1.5.0/LayerDecode-1.5.0.apk) ·
-[Release notes](https://github.com/tibbar213/LayerDecode/releases/tag/v1.5.0) ·
-[Demo video](https://github.com/tibbar213/LayerDecode/releases/download/v1.5.0/LayerDecode-1.5.0-demo.mp4) ·
-[SHA-256](https://github.com/tibbar213/LayerDecode/releases/download/v1.5.0/LayerDecode-1.5.0.apk.sha256)
+[Download LayerDecode 1.5.1](https://github.com/tibbar213/LayerDecode/releases/download/v1.5.1/LayerDecode-1.5.1.apk) ·
+[Release notes](https://github.com/tibbar213/LayerDecode/releases/tag/v1.5.1) ·
+[Demo video](https://github.com/tibbar213/LayerDecode/releases/download/v1.5.1/LayerDecode-1.5.1-demo.mp4) ·
+[SHA-256](https://github.com/tibbar213/LayerDecode/releases/download/v1.5.1/LayerDecode-1.5.1.apk.sha256)
 
 The interface follows the system language by default. Use the language button
 beside the title to choose Follow system, 中文, or English. The choice is saved
@@ -44,19 +44,20 @@ The expected results are 你好, 蓝牙, and QQ. The third fragment also has A a
 an alternative. UVE= intentionally stops at QQ by default to avoid decoding
 meaningful short labels too aggressively.
 
-## Caesar with a known shift and Morse code
+## Choose a format manually
 
-Select `Khoor, Zruog!`, tap **Decode → Caesar cipher** and enter the known
-right shift of **3** for this example. The result is `Hello, World!`. You
-can also use **Choose format** or the format picker on the home screen.
-Enter a shift from 1 to 25. Only A–Z and a–z change. With a known shift of
-3, `VJn=` becomes `SGk=` and the next layer decodes as Base64 to `Hi`.
-[See both decoding steps](docs/images/caesar.png).
+If the format is unclear, check that the selection is complete. Tap
+[Choose format](docs/images/choose-format-en.png) on the result screen
+or **Auto detect** on the home screen. Both open the same list of formats
+for the first decoding step.
 
-Choose **Morse code** for `... --- ... / .---- ..--- ...--` to get
-`SOS 123`. Use spaces between characters and a slash or newline between
-words. To avoid misreading punctuation, Morse requires a manual choice or
-an AI suggestion.
+- **Form URL** reads the plus in `Hello+World` as a space to give `Hello World`.
+- **Morse code** reads `... --- ... / .---- ..--- ...--` as `SOS 123`. Use
+  spaces between characters and a slash or newline between words.
+- **Caesar · known shift** is at the bottom of the list. Enter the known
+  right shift from 1 to 25. Only A–Z and a–z change. With a known shift of
+  3, `VJn=` becomes `SGk=` and the next layer decodes as Base64 to `Hi`.
+  [See both decoding steps](docs/images/caesar.png).
 
 ## Optional AI format assistant
 
@@ -91,10 +92,11 @@ respectively. An incompatible service produces an error without automatic retry.
 
 ## Privacy
 
-Version 1.5.0 ships as one APK. It declares only the
+LayerDecode ships as one APK. Since 1.5.0, it declares only the
 [INTERNET permission](https://developer.android.com/develop/connectivity/network-ops/connecting).
 No runtime permission prompt is needed. AI is off on new installations and
-upgrades from 1.4.0. Local decoding works without an account or network.
+upgrades from 1.4.0. Upgrading from 1.5.0 preserves your settings.
+Local decoding works without an account or network.
 There is no accessibility service, overlay, background listener, analytics
 SDK or history database. The app reads the clipboard only when you tap Paste.
 

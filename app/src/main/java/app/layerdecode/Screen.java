@@ -226,7 +226,7 @@ abstract class Screen extends Activity {
 
     interface ModeChange { void select(Decoder.Mode mode, int shift); }
 
-    final void requestShift(ModeChange change) {
+    private void requestShift(ModeChange change) {
         LinearLayout body = column();
         pad(body, 24, 12);
         body.addView(label(tr("输入加密时向右移动的位数。仅处理 A–Z 和 a–z，其他字符保持原样。",

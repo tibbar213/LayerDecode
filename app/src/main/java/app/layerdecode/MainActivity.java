@@ -290,14 +290,14 @@ public final class MainActivity extends Screen {
                                 + "如果菜单没有这项，可以把选中的文字分享到「解码」，也可以在这里粘贴。\n\n"
                                 + "可以选中一整段话。识别出多段编码时，点某一行查看过程或切换结果。右侧图标只复制这一段，底部按钮按顺序复制全部并返回。\n\n"
                                 + "有多种解法时，点选想要的结果。展开解码过程可复制任意一层。点「指定格式」可对完整选文指定第一层，后续自动识别，最多 12 层。\n\n"
-                                + "凯撒密码需要在「指定格式」中输入已知位移量。解码在本机完成，不改写选区，不保存历史。只有点粘贴时才读取剪贴板。\n\n"
+                                + "解码在本机完成，不改写选区，不保存历史。只有点粘贴时才读取剪贴板。\n\n"
                                 + "AI 辅助识别默认关闭。启用后，每次确认才向你的接口发送格式特征，原文和结果保留在本机。\n\n"
                                 + "点击首页标题旁的语言按钮，可以选择跟随系统、中文或 English。",
                         "In another app, long-press selected text and tap “Decode”. If the menu is full, expand “More”.\n\n"
                                 + "If it is missing, share the selected text to “Decode”, or paste it here.\n\n"
                                 + "You can select a whole paragraph. When several fragments are found, tap a row to inspect its steps or choose a result. The copy icon copies only that row, while the bottom button copies all rows and returns.\n\n"
                                 + "When more than one interpretation is available, choose the one you want. Expand the decoding steps to copy any layer. “Choose format” fixes the first layer for the full selection, then detection continues for up to 12 layers.\n\n"
-                                + "For Caesar, enter the known shift under “Choose format”. Decoding stays local, never rewrites the selection and saves no history. The clipboard is read only when you tap Paste.\n\n"
+                                + "Decoding stays local, never rewrites the selection and saves no history. The clipboard is read only when you tap Paste.\n\n"
                                 + "AI is off by default. Once enabled, it sends format features to your provider only after you confirm each request. Text and results stay on this device.\n\n"
                                 + "Use the language button beside the title to choose Follow system, 中文, or English."))
                 .setNeutralButton(tr("找不到菜单？", "Can’t find the menu?"),

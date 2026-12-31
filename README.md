@@ -6,7 +6,7 @@
 
 首页标题旁的语言按钮可以选择「跟随系统」「中文」或「English」，选择会保存在本机。
 
-**[下载 APK · 1.5.0](https://github.com/tibbar213/LayerDecode/releases/download/v1.5.0/LayerDecode-1.5.0.apk)** · [操作录屏](https://github.com/tibbar213/LayerDecode/releases/download/v1.5.0/LayerDecode-1.5.0-demo.mp4) · [SHA-256 校验文件](https://github.com/tibbar213/LayerDecode/releases/download/v1.5.0/LayerDecode-1.5.0.apk.sha256) · [全部版本](https://github.com/tibbar213/LayerDecode/releases)
+**[下载 APK · 1.5.1](https://github.com/tibbar213/LayerDecode/releases/download/v1.5.1/LayerDecode-1.5.1.apk)** · [操作录屏](https://github.com/tibbar213/LayerDecode/releases/download/v1.5.1/LayerDecode-1.5.1-demo.mp4) · [SHA-256 校验文件](https://github.com/tibbar213/LayerDecode/releases/download/v1.5.1/LayerDecode-1.5.1.apk.sha256) · [全部版本](https://github.com/tibbar213/LayerDecode/releases)
 
 <p align="center">
   <img src="docs/images/selection.png" width="30%" alt="在系统选文菜单中选择解码">
@@ -37,11 +37,13 @@ JUU4JTkzJTlEJUU3JTg5JTk5
 
 短文本和纯数字有时还可以再解一层。比如 `UVE=` 默认保留 `QQ`，`NDg2OQ==` 默认保留 `4869`，需要时可分别切换到 `A` 和 `Hi`。同一组字节也可能有不同读法，例如 `41 42` 可在十六进制的 `AB` 和十进制的 `)*` 之间选择。
 
-### 凯撒密码和摩尔斯电码
+### 手动指定格式
 
-选中 `Khoor, Zruog!`，点「解码」→「凯撒密码」，输入这段示例已知的右移量 `3`，即可得到 `Hello, World!`。也可以从「指定格式」或首页的「自动识别」进入。接受 1–25 的已知位移，仅处理 A–Z 和 a–z。比如 `VJn=` 的已知位移也是 `3`，还原为 `SGk=` 后会继续按 Base64 解码为 `Hi`。[查看两层解码过程](docs/images/caesar.png)
+没有识别出格式时，先检查选文是否完整。知道格式的话，点结果页的 [「指定格式」](docs/images/choose-format.png)，或在首页点「自动识别」，从同一个列表选择第一层的解码方式。
 
-选中 `... --- ... / .---- ..--- ...--`，指定「摩尔斯电码」，结果是 `SOS 123`。字符之间用空格，单词之间用斜杠或换行。为避免误判普通标点，此格式需手动选择或由 AI 建议。
+- **表单 URL**　`Hello+World` 中的加号代表空格时，选「表单 URL（+ 为空格）」得到 `Hello World`。
+- **摩尔斯电码**　`... --- ... / .---- ..--- ...--` 得到 `SOS 123`。字符之间用空格，单词之间用斜杠或换行。
+- **凯撒密码**　滑到格式列表末尾，选「凯撒密码 · 已知位移」，输入已知的右移量（1–25）。仅处理 A–Z 和 a–z。例如 `VJn=` 的已知位移是 `3`，还原为 `SGk=` 后继续按 Base64 解码为 `Hi`。[查看两层解码过程](docs/images/caesar.png)
 
 ### 可选的 AI 辅助识别
 
@@ -84,7 +86,7 @@ Android 的[选文菜单](https://developer.android.com/reference/android/conten
 
 ## 隐私
 
-从 1.5.0 起只有一个 APK，仅声明 Android 的 [INTERNET 普通权限](https://developer.android.com/develop/connectivity/network-ops/connecting)，无需运行时授权。新装和从 1.4.0 升级时 AI 均默认关闭。常规解码不联网，没有无障碍服务、悬浮窗、后台监听、分析 SDK 或历史数据库。
+从 1.5.0 起只有一个 APK，仅声明 Android 的 [INTERNET 普通权限](https://developer.android.com/develop/connectivity/network-ops/connecting)，无需运行时授权。新装和从 1.4.0 升级时 AI 均默认关闭。从 1.5.0 覆盖升级会保留原有设置。常规解码不联网，没有无障碍服务、悬浮窗、后台监听、分析 SDK 或历史数据库。
 
 **发送范围**　仅在确认「发送特征」或「发送测试」后才请求配置的服务。请求包括模型名、固定的格式识别指令、选定的来源类别及长度、分组、字符类型、转义和填充标记等特征。选文和解码结果不会作为请求内容发送。短文本的特征仍可能透露部分内容。服务商可看到你的 IP 地址和提供给它的认证信息，可能记录请求并计费。请勿对敏感文本使用 AI。取消无法撤回已经发出的数据。
 
@@ -129,6 +131,8 @@ Android 的[选文菜单](https://developer.android.com/reference/android/conten
 ```
 
 打开「选文测试」，分别长按只读行、可编辑行选取原文，通过系统菜单选择「解码」。两行预期分别得到「解码成功」和「你好」。点「复制并返回」后点「粘贴并核对」，检查结果及输入框原文。在页面底部长按并全选批量示例，或点「分享批量示例」，把第 3 段改选为「A」，复制全部并返回，粘贴后应依次得到「你好」「蓝牙」「A」三行。另有普通文本、超长输入、批量上限与多页全文的检查按钮。
+
+点「分享普通文本」，应看到原文和「指定格式」，没有单独的格式按钮。打开格式列表，确认常见编码排在前面，滑到底部可见摩尔斯电码和凯撒密码。取消选择后原文不变。开启 AI 后重复检查，查看本机结果时不会自动发送请求。
 
 在 Android 11 及以上复测应用可见性时，用 `./gradlew -PwithSelectionHost :selectionHost:installLimited` 安装「选文测试（受限）」。这个版本去掉了选文扩展的查询声明。先在全新安装的受限版中长按只读行检查菜单，再通过「解码」→「找不到？」→「选择应用」打开受限版，在同一行重复测试。若系统原先按应用可见性过滤了「解码」，第二次就有机会在菜单里看到它。
 

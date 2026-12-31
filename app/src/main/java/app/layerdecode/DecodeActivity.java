@@ -198,14 +198,14 @@ public final class DecodeActivity extends Screen {
             space(body, 7);
         }
         if (available) {
-            if (model.extracted && aiEnabled) addTools(body, true);
+            if (model.extracted && aiEnabled) addAiAction(body, true);
             for (int i = 0; i < count; i++) {
                 if (i > 0) space(body, 10);
                 LinearLayout block = column();
                 body.addView(block, MATCH, WRAP);
                 renderItem(block, i);
             }
-            if (!model.extracted && (!decoded || aiEnabled)) addTools(body, decoded);
+            if (!model.extracted && (!decoded || aiEnabled)) addAiAction(body, decoded);
         } else {
             warning(body, result.message);
         }
@@ -480,14 +480,8 @@ public final class DecodeActivity extends Screen {
         startDecode();
     }
 
-    private void addTools(LinearLayout body, boolean decoded) {
-        LinearLayout tools = row();
-        if (!decoded) {
-            space(body, 12);
-            tools.addView(button(tr("凯撒密码", "Caesar cipher"), 0, false,
-                    v -> requestShift(this::changeFormat)), grow());
-            space(tools, 10);
-        }
+    private void addAiAction(LinearLayout body, boolean decoded) {
+        if (!decoded) space(body, 12);
         String title = !aiEnabled ? tr("AI 设置", "AI settings")
                 : decoded ? tr("AI 识别完整选文", "Ask AI about the full selection") : tr("AI 识别", "Ask AI");
         Button ai = button(title, R.drawable.ic_ai, false, v -> {
@@ -495,9 +489,10 @@ public final class DecodeActivity extends Screen {
             if (config == null || !AiStore.enabled(this)) openAiSettings();
             else confirmAi(config);
         });
-        if (decoded) ai.setBackground(touch(0, 12, false));
-        tools.addView(ai, grow());
-        body.addView(tools, MATCH, WRAP);
+        if (decoded || !aiEnabled) ai.setBackground(touch(0, 12, false));
+        LinearLayout.LayoutParams layout = size(WRAP, WRAP);
+        layout.gravity = Gravity.CENTER_HORIZONTAL;
+        body.addView(ai, layout);
     }
 
     private void openAiSettings() {
@@ -599,7 +594,7 @@ public final class DecodeActivity extends Screen {
 
     private LinearLayout actions(boolean decoded, boolean batch) {
         LinearLayout bar = row();
-        Button adjust = button(tr("指定格式", "Choose format"), 0, false,
+        Button adjust = button(tr("指定格式", "Choose format"), 0, !decoded,
                 v -> chooseMode(first, this::changeFormat));
         adjust.setMinimumHeight(dp(54));
         adjust.setMinHeight(dp(54));
@@ -609,11 +604,13 @@ public final class DecodeActivity extends Screen {
         String action = batch ? tr("复制全部并返回", "Copy all and return")
                 : decoded ? tr("复制并返回", "Copy and return")
                 : tr("复制原文并返回", "Copy original and return");
-        Button done = button(action, 0, true, v -> {
+        Button done = button(action, 0, decoded, v -> {
             if (!copy(selection.copyText(selected))) return;
             if (Build.VERSION.SDK_INT < 33) notifyUser(tr("已复制", "Copied"));
             finish();
         });
+        done.setMinimumHeight(dp(54));
+        done.setMinHeight(dp(54));
         pad(done, 7, 9);
         bar.addView(done, grow());
         return bar;

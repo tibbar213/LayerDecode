@@ -22,15 +22,15 @@ public final class Decoder {
     }
 
     public enum Mode {
-        AUTO("自动识别", "Auto detect"), CAESAR("凯撒密码 · 已知位移", "Caesar · known shift"),
-        BASE64("Base64 / URL-safe", "Base64 / URL-safe"),
+        AUTO("自动识别", "Auto detect"), BASE64("Base64 / URL-safe", "Base64 / URL-safe"),
         HEX("Hex 十六进制", "Hex"), URL("URL 百分号", "URL percent-encoding"),
         FORM("表单 URL（+ 为空格）", "Form URL (+ as space)"),
         UNICODE("Unicode / 转义", "Unicode / escapes"), HTML("HTML 实体", "HTML entities"),
         BASE32("Base32", "Base32"), BINARY("二进制", "Binary"), DECIMAL("十进制字节", "Decimal bytes"),
         OCTAL("八进制字节", "Octal bytes"), BASE58("Base58", "Base58"), ASCII85("Ascii85", "Ascii85"),
         QUOTED_PRINTABLE("Quoted-Printable", "Quoted-Printable"), MIME("邮件标题", "MIME header"),
-        DATA_URI("Data URI", "Data URI"), MORSE("摩尔斯电码", "Morse code");
+        DATA_URI("Data URI", "Data URI"), MORSE("摩尔斯电码", "Morse code"),
+        CAESAR("凯撒密码 · 已知位移", "Caesar · known shift");
 
         private final String chinese, english;
 
